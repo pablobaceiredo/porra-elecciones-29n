@@ -8,7 +8,7 @@ import {
 } from './scoring.js';
 import { crearEditor } from './editor.js';
 import {
-  htmlResumen, htmlDesglose, htmlReglas, htmlTablaRanking,
+  htmlResumen, htmlDesglose, htmlReglas, htmlTablaRanking, htmlResultadoReal, notaProvisional,
 } from './vistas.js';
 import {
   esc, toast, fmtFecha, fmtCorto, toDate, cuentaAtras, ls, TZ,
@@ -513,14 +513,13 @@ export async function paginaPorra(main, uid, vivo, { propia = false } = {}) {
     if (!vivo()) return;
     const resEsc = res?.escanos || {};
     const n = circsEscrutadas(resEsc, state.config).length;
-    const score = puntuar(pred.escanos, resEsc, state.config);
-    main.querySelector('#puntos').innerHTML = htmlDesglose(score, state.config);
+    const score = puntuar(pred.escanos, res, state.config);
+    main.querySelector('#puntos').innerHTML = htmlDesglose(score, state.config)
+      + (notaProvisional(res, state.config) ? `<p class="muted">${notaProvisional(res, state.config)}</p>` : '');
     main.querySelector('#res-pred').innerHTML = htmlResumen(pred.escanos, state.config, {
       titulo: t('ver.porra'), progreso: false, aciertos: n ? score.detalle.circs : null,
     });
-    main.querySelector('#res-real').innerHTML = n
-      ? htmlResumen(resEsc, state.config, { titulo: res?.definitivo ? t('res.definitivo') : t('res.provisional', { n, total: state.config.circunscripciones.length }), progreso: false })
-      : `<h3>${t('res.titulo')}</h3><p class="muted">${t('res.aunNo')}</p>`;
+    main.querySelector('#res-real').innerHTML = htmlResultadoReal(res, state.config);
     editor.refrescar({ comparar: n ? resEsc : null });
   });
 }
@@ -544,11 +543,7 @@ async function paginaGeneral(main, vivo) {
   let cl = null;
   const pintar = () => {
     if (!vivo()) return;
-    const resEsc = res?.escanos || {};
-    const n = circsEscrutadas(resEsc, cfg).length;
-    main.querySelector('#res-real').innerHTML = n
-      ? htmlResumen(resEsc, cfg, { titulo: res?.definitivo ? t('res.definitivo') : t('res.provisional', { n, total: cfg.circunscripciones.length }), progreso: false })
-      : `<h3>${t('res.titulo')}</h3><p class="muted">${t('res.esperando')}</p>`;
+    main.querySelector('#res-real').innerHTML = htmlResultadoReal(res, cfg);
     if (!cl) {
       main.querySelector('#tabla').innerHTML = `<h1>${t('cl.titulo')}</h1><p class="muted">${t('cl.noCalculada')}</p>
         ${state.isAdmin ? `<button class="btn small" id="btn-recalc">${t('cl.recalcular')}</button>` : ''}`;
@@ -556,10 +551,11 @@ async function paginaGeneral(main, vivo) {
       return;
     }
     const filas = cl.filas || [];
-    const conPuntos = (cl.escrutadas || 0) > 0;
+    const conPuntos = cl.conPuntos ?? (cl.escrutadas || 0) > 0;
     const propia = state.user && filas.findIndex((f) => f.id === state.user.uid);
     const nota = t('cl.nota', { fecha: esc(fmtCorto(cl.actualizado)) })
-      + (propia >= 0 ? ` <b>${t('cl.posicion', { n: propia + 1 })}</b>` : '');
+      + (propia >= 0 ? ` <b>${t('cl.posicion', { n: propia + 1 })}</b>` : '')
+      + (cl.definitivo ? '' : ` ${notaProvisional(res, cfg)}`);
     main.querySelector('#tabla').innerHTML = htmlTablaRanking(filas, cfg, {
       titulo: t('cl.titulo'), conPuntos, provisional: conPuntos && !cl.definitivo, uidPropio: state.user?.uid, nota,
     }) + (state.isAdmin ? `<p><button class="btn small" id="btn-recalc">${t('cl.recalcular')}</button></p>` : '');

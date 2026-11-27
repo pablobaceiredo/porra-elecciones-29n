@@ -4,10 +4,10 @@ import {
 } from './firebase.js';
 import { DEFAULT_CONFIG } from './defaults.js';
 import {
-  resumenPorra, limpiarEscanos, escanosTotales, compararRanking, porraMedia, circsEscrutadas,
+  resumenPorra, limpiarEscanos, escanosTotales, porraMedia, circsEscrutadas, hayResultados, sumaNacional,
 } from './scoring.js';
 import { crearEditor } from './editor.js';
-import { htmlResumen, filaRanking } from './vistas.js';
+import { htmlResumen, ranking } from './vistas.js';
 import {
   esc, toast, fmtCorto, fmtFecha, toDate, madridLocalToDate, dateToMadridLocal, descargarJSON, normalizar,
 } from './util.js';
@@ -305,12 +305,12 @@ export async function recalcularGeneral(cfg) {
   const res = snapR.exists() ? snapR.data() : null;
   const resEsc = res?.escanos || {};
   const preds = snapP.docs.map((d) => ({ id: d.id, ...d.data() }));
-  const filas = preds.map((p) => filaRanking(p, resEsc, cfg)).sort(compararRanking).slice(0, 3000).map((f) => {
+  const filas = ranking(preds, res, cfg).slice(0, 3000).map((f) => {
     const {
       total, circ, partidoCirc, partidos, ganador, orden, bloques, mayoria, desempate,
     } = f.score;
     return {
-      id: f.id, nombre: f.nombre, incompleta: f.incompleta, top: f.top, actualizadoMs: f.actualizadoMs,
+      id: f.id, nombre: f.nombre, incompleta: f.incompleta, top: f.top, actualizadoMs: f.actualizadoMs, cambio: f.cambio || 0,
       score: {
         total, circ, partidoCirc, partidos, ganador, orden, bloques, mayoria, desempate,
       },
@@ -322,7 +322,8 @@ export async function recalcularGeneral(cfg) {
     media: porraMedia(completas.map((p) => p.escanos), cfg),
     completas: completas.length,
     escrutadas: circsEscrutadas(resEsc, cfg).length,
-    definitivo: !!res?.definitivo,
+    conPuntos: hayResultados(res, cfg),
+    definitivo: !!res?.definitivo || circsEscrutadas(resEsc, cfg).length === cfg.circunscripciones.length,
     actualizado: serverTimestamp(),
   });
   ultimoRecalculo = Date.now();
@@ -337,11 +338,27 @@ async function tabResultados(body, { state, setDirty, vivo }) {
   if (!vivo()) return;
   const datos = snap.exists() ? snap.data() : {};
   let escanos = structuredClone(datos.escanos || {});
+  let publicado = datos; // último estado publicado (para la «foto» anterior de las flechas)
+  const cfg = state.config;
+  const nac = datos.nacional || {};
   body.innerHTML = `
+    <div class="card">
+      <h2>1 · Avance nacional provisional</h2>
+      <p class="muted">Escaños totales de cada partido según va el escrutinio (p. ej., el reparto provisional del Ministerio). Con esto ya puntúan <b>escaños por partido, ganador, orden, bloques y mayoría</b> aunque no haya cerrado ninguna circunscripción. Publícalo cada media hora: las flechas ▲▼ del ranking comparan con la actualización anterior. Cuando estén cerradas las 52 circunscripciones, se usan sus totales y esto deja de contar.</p>
+      <div class="nac-grid">${cfg.partidos.map((p) => `<label class="nac"><span class="dot" style="--c:${esc(p.color)}"></span><span>${esc(p.siglas)}</span>
+        <input type="number" min="0" max="350" inputmode="numeric" data-p="${esc(p.id)}" value="${Number(nac[p.id]) || ''}"></label>`).join('')}</div>
+      <div class="fila-botones nac-pie">
+        <span>Suma: <b id="nac-suma"></b> / ${escanosTotales(cfg)}</span>
+        <span class="muted" id="nac-estado">${datos.actualizadoNacional ? `Última actualización: ${esc(fmtCorto(datos.actualizadoNacional))}` : 'Sin avance publicado'}</span>
+        <button class="btn primary" id="btn-nac">Publicar actualización nacional</button>
+        <button class="btn-link peligro" id="btn-nac-quitar">Quitar avance</button>
+      </div>
+    </div>
+    <h2>2 · Circunscripciones cerradas</h2>
     <div class="card cabecera-porra">
       <div><h2>Resultados oficiales</h2>
         <p class="muted" id="res-estado">${datos.actualizado ? `Publicados por última vez el ${esc(fmtCorto(datos.actualizado))}` : 'Sin publicar todavía'}</p>
-        <p class="muted">Una circunscripción solo puntúa cuando tiene todos sus escaños asignados. Puedes ir publicándolas a medida que se cierran durante el escrutinio.</p></div>
+        <p class="muted">Mete cada circunscripción cuando cierre definitivamente: solo puntúa cuando tiene todos sus escaños asignados.</p></div>
       <div class="opciones">
         <label class="check"><input type="checkbox" id="definitivo" ${datos.definitivo ? 'checked' : ''}> Resultado definitivo</label>
         <label class="check"><input type="checkbox" id="auto"> Publicar automáticamente (como mucho cada 20 s)</label>
@@ -372,11 +389,10 @@ async function tabResultados(body, { state, setDirty, vivo }) {
     clearTimeout(timer);
     timer = null;
     try {
-      await setDoc(ref, {
-        escanos: limpiarEscanos(escanos, state.config),
-        definitivo: $('#definitivo').checked,
-        actualizado: serverTimestamp(),
-      });
+      // mergeFields: sustituye estos campos enteros y conserva el avance nacional y la «foto» anterior.
+      const nuevo = { escanos: limpiarEscanos(escanos, state.config), definitivo: $('#definitivo').checked, actualizado: serverTimestamp() };
+      await setDoc(ref, nuevo, { mergeFields: ['escanos', 'definitivo', 'actualizado'] });
+      publicado = { ...publicado, ...nuevo };
       setDirty(false);
       $('#res-estado').textContent = `Publicados por última vez el ${fmtCorto(new Date())}`;
       pintar();
@@ -395,6 +411,48 @@ async function tabResultados(body, { state, setDirty, vivo }) {
   conectarMapa($('#resumen'), editor);
   $('#definitivo').addEventListener('change', cambio);
   $('#btn-publicar').onclick = publicar;
+
+  // --- Avance nacional ---
+  const leerNac = () => {
+    const out = {};
+    body.querySelectorAll('.nac input').forEach((i) => { out[i.dataset.p] = Math.max(0, Math.round(Number(i.value) || 0)); });
+    return out;
+  };
+  const pintarSuma = () => {
+    const sum = sumaNacional(leerNac());
+    const el = $('#nac-suma');
+    el.textContent = sum;
+    el.className = sum === escanosTotales(cfg) ? 'ok' : 'warn';
+  };
+  body.querySelectorAll('.nac input').forEach((i) => i.addEventListener('input', pintarSuma));
+  pintarSuma();
+  $('#btn-nac').onclick = async () => {
+    const nuevo = leerNac();
+    const sum = sumaNacional(nuevo);
+    if (!sum) { toast('Pon algún escaño', 'error'); return; }
+    if (sum !== escanosTotales(cfg) && !confirm(`El avance suma ${sum} escaños, no ${escanosTotales(cfg)}. ¿Publicarlo igualmente?`)) return;
+    try {
+      // La «foto» anterior (para las flechas del ranking) es lo publicado justo antes de esta actualización.
+      const previo = { escanos: publicado.escanos || {}, nacional: publicado.nacional || {} };
+      await setDoc(ref, { nacional: nuevo, previo, actualizadoNacional: serverTimestamp(), actualizado: serverTimestamp() }, { mergeFields: ['nacional', 'previo', 'actualizadoNacional', 'actualizado'] });
+      publicado = { ...publicado, nacional: nuevo };
+      $('#nac-estado').textContent = `Última actualización: ${fmtCorto(new Date())}`;
+      toast('Avance nacional publicado', 'ok');
+      recalcularGeneral(cfg).catch((e) => console.error(e));
+    } catch (e) { toast(mensajeError(e), 'error'); }
+  };
+  $('#btn-nac-quitar').onclick = async () => {
+    if (!confirm('¿Quitar el avance nacional? Las categorías nacionales quedarán pendientes hasta que cierren todas las circunscripciones.')) return;
+    try {
+      await setDoc(ref, { nacional: deleteField(), previo: deleteField(), actualizado: serverTimestamp() }, { mergeFields: ['nacional', 'previo', 'actualizado'] });
+      publicado = { ...publicado, nacional: {} };
+      body.querySelectorAll('.nac input').forEach((i) => { i.value = ''; });
+      pintarSuma();
+      $('#nac-estado').textContent = 'Sin avance publicado';
+      toast('Avance quitado', 'ok');
+      recalcularGeneral(cfg).catch((e) => console.error(e));
+    } catch (e) { toast(mensajeError(e), 'error'); }
+  };
   $('#btn-general').onclick = async () => {
     try { const n = await recalcularGeneral(state.config); toast(`Clasificación general actualizada (${n} participantes)`, 'ok'); } catch (e) { toast(mensajeError(e), 'error'); }
   };

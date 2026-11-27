@@ -384,3 +384,15 @@ select, .sel-grupo { font: inherit; color: var(--text); background: var(--bg); b
 .visitas td { padding-top: 5px; padding-bottom: 5px; }
 .barra-celda { width: 55%; }
 .barra-vis { display: block; height: 10px; border-radius: 5px; background: var(--accent); min-width: 2px; }
+
+/* ---------- Avance nacional y flechas ---------- */
+.nac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+.nac { display: flex; align-items: center; gap: 6px; background: var(--bg); border-radius: 8px; padding: 6px 8px; font-weight: 600; font-size: .9rem; }
+.nac .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.nac span:nth-child(2) { flex: 1; }
+.nac input { width: 64px; font: inherit; text-align: right; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--text); }
+.nac-pie { align-items: center; }
+.mov { display: inline-block; margin-left: 4px; font-size: .72rem; font-weight: 700; }
+.mov.sube { color: var(--ok); }
+.mov.baja { color: var(--ko); }
+.nota-prov { display: block; margin-top: 4px; font-size: .82rem; }

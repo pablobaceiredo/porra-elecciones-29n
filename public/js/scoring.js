@@ -123,10 +123,39 @@ export function circsEscrutadas(resEscanos, config) {
  * Devuelve el total, el desglose por categoría y el detalle para mostrarlo.
  * desempate = suma de |pred - real| de los escaños nacionales por partido (menos es mejor).
  */
-export function puntuar(predEscanos, resEscanos, config) {
+/** Suma de escaños de un avance nacional { partidoId: n }. */
+export function sumaNacional(nac) {
+  return Object.values(nac || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+}
+
+/**
+ * Escaños nacionales reales con los que puntuar las categorías nacionales:
+ * - con las 52 circunscripciones cerradas, la suma de todas ellas (definitivo);
+ * - si no, el avance nacional provisional que publica el admin (res.nacional);
+ * - si tampoco hay avance, null (las categorías nacionales quedan pendientes).
+ */
+export function totalesReales(res, config) {
+  const esc = res?.escanos || {};
+  if (circsEscrutadas(esc, config).length === config.circunscripciones.length) return totalesNacionales(esc, config);
+  if (sumaNacional(res?.nacional) > 0) {
+    const t = {};
+    for (const p of config.partidos) t[p.id] = Number(res.nacional[p.id]) || 0;
+    return t;
+  }
+  return null;
+}
+
+/** ¿Hay algo con lo que puntuar? (alguna circunscripción cerrada o un avance nacional). */
+export function hayResultados(res, config) {
+  return circsEscrutadas(res?.escanos, config).length > 0 || !!totalesReales(res, config);
+}
+
+/** res = documento de resultados { escanos, nacional? }. */
+export function puntuar(predEscanos, res, config) {
+  const resEscanos = res?.escanos || {};
   const P = config.puntuacion;
   const out = {
-    total: 0, circ: 0, circAciertos: 0, partidoCirc: 0, partidoCircAciertos: 0,
+    total: 0, circ: 0, circAciertos: 0, partidoCirc: 0, partidoCircAciertos: 0, nacional: false,
     partidos: 0, ganador: 0, orden: 0, bloques: 0, mayoria: 0, desempate: 0, escrutadas: 0,
     detalle: {
       circs: {}, partidoCirc: {}, partidos: [], bloques: [], orden: [], ganador: null, mayoria: null,
@@ -135,7 +164,9 @@ export function puntuar(predEscanos, resEscanos, config) {
   predEscanos = predEscanos || {};
   const escrutadas = circsEscrutadas(resEscanos, config);
   out.escrutadas = escrutadas.length;
-  if (!escrutadas.length) return out;
+  const tr = totalesReales(res, config);
+  out.nacional = !!tr;
+  if (!escrutadas.length && !tr) return out;
 
   const pc = P.circunscripcion;
   for (const c of escrutadas) {
@@ -150,9 +181,12 @@ export function puntuar(predEscanos, resEscanos, config) {
     out.partidoCircAciertos += acertados.length;
   }
   out.partidoCirc = out.partidoCircAciertos * (P.partidoCirc || 0);
+  if (!tr) { // aún sin avance nacional: solo cuentan las circunscripciones cerradas
+    out.total = out.circ + out.partidoCirc;
+    return out;
+  }
 
   const tp = totalesNacionales(predEscanos, config);
-  const tr = totalesNacionales(resEscanos, config);
 
   for (const p of config.partidos) {
     const a = tp[p.id] || 0; const b = tr[p.id] || 0;

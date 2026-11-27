@@ -1,10 +1,11 @@
 // Fragmentos de HTML compartidos entre páginas.
-import { esc, toDate } from './util.js';
+import { esc, toDate, fmtCorto } from './util.js';
 import { t, nombreBloque } from './i18n.js';
 import { hemicicloSVG } from './hemiciclo.js';
 import { mapaSVG } from './mapa.js';
 import {
   totalesNacionales, totalesBloques, ordenFuerzas, resumenPorra, escanosTotales, puntuar, puntosTramo,
+  totalesReales, circsEscrutadas, hayResultados, compararRanking,
 } from './scoring.js';
 
 export const mapaPartidos = (config) => Object.fromEntries(config.partidos.map((p) => [p.id, p]));
@@ -100,16 +101,50 @@ export function htmlReglas(config) {
 }
 
 /** Datos de una fila de ranking a partir de una porra. */
-export function filaRanking(p, resEsc, cfg) {
+export function filaRanking(p, res, cfg) {
   const tot = totalesNacionales(p.escanos, cfg);
   return {
     id: p.id || p.uid,
     nombre: p.nombre,
-    score: puntuar(p.escanos, resEsc, cfg),
+    score: puntuar(p.escanos, res, cfg),
     incompleta: !resumenPorra(p.escanos, cfg).completa,
     top: ordenFuerzas(tot, cfg).slice(0, 3).map((id) => ({ p: id, n: tot[id] })),
     actualizadoMs: toDate(p.actualizado)?.getTime() ?? null,
   };
+}
+
+/**
+ * Ranking ordenado de unas porras. Si los resultados traen una «foto» anterior (res.previo, la de la
+ * última actualización nacional), cada fila lleva `cambio`: puestos ganados (+) o perdidos (−) desde entonces.
+ */
+export function ranking(porras, res, cfg) {
+  const filas = porras.map((p) => filaRanking(p, res, cfg)).sort(compararRanking);
+  if (res?.previo && hayResultados(res.previo, cfg)) {
+    const antes = porras.map((p) => filaRanking(p, res.previo, cfg)).sort(compararRanking);
+    const pos = new Map(antes.map((f, i) => [f.id, i]));
+    filas.forEach((f, i) => { if (pos.has(f.id)) f.cambio = pos.get(f.id) - i; });
+  }
+  return filas;
+}
+
+/** Bloque «resultado real»: hemiciclo con los totales (definitivos o del avance) y mapa con las circunscripciones cerradas. */
+export function htmlResultadoReal(res, cfg) {
+  const escRes = res?.escanos || {};
+  const n = circsEscrutadas(escRes, cfg).length;
+  const tot = totalesReales(res, cfg);
+  if (!n && !tot) return `<h3>${t('res.titulo')}</h3><p class="muted">${t('res.esperando')}</p>`;
+  const N = cfg.circunscripciones.length;
+  const titulo = n === N || res?.definitivo ? t('res.definitivo')
+    : (tot ? t('res.provisionalNac', { hora: esc(fmtCorto(res.actualizadoNacional || res.actualizado)).slice(-5), n, total: N }) : t('res.provisional', { n, total: N }));
+  return htmlResumen(escRes, cfg, { totales: tot || undefined, titulo, progreso: false });
+}
+
+/** Nota bajo el ranking mientras es provisional. */
+export function notaProvisional(res, cfg) {
+  const n = circsEscrutadas(res?.escanos, cfg).length;
+  const N = cfg.circunscripciones.length;
+  if (!hayResultados(res, cfg) || n === N || res?.definitivo) return '';
+  return `<span class="nota-prov">${t('rk.notaProv', { n, total: N })}</span>`;
 }
 
 /** Tabla de ranking (filas ya ordenadas). */
@@ -125,7 +160,7 @@ export function htmlTablaRanking(filas, cfg, {
     const s = f.score;
     const c = (v) => `<td class="opc">${conPuntos ? v : ''}</td>`;
     return `<tr class="${f.id === uidPropio ? 'propia' : ''}" data-href="#/porra/${encodeURIComponent(f.id)}">
-      <td class="pos">${pos}</td>
+      <td class="pos">${pos}${f.cambio ? `<span class="mov ${f.cambio > 0 ? 'sube' : 'baja'}" title="${esc(t('rk.movT'))}">${f.cambio > 0 ? '▲' : '▼'}${Math.abs(f.cambio)}</span>` : ''}</td>
       <td><a href="#/porra/${encodeURIComponent(f.id)}">${esc(f.nombre)}</a>${f.incompleta ? ` <span class="tag warn">${t('rk.incompleta')}</span>` : ''}
         <div class="mini-chips">${(f.top || []).map((x) => chipPartido(pm[x.p], x.n)).join('')}</div></td>
       <td class="total">${conPuntos ? s.total : '—'}</td>
@@ -148,7 +183,7 @@ function mayoriaTxt(m, bm) {
 }
 
 export function htmlDesglose(score, config) {
-  if (!score || !score.escrutadas) {
+  if (!score || (!score.escrutadas && !score.nacional)) {
     return `<div class="card muted">${t('dg.sinRes')}</div>`;
   }
   const pm = mapaPartidos(config);
@@ -157,11 +192,13 @@ export function htmlDesglose(score, config) {
     [t('dg.total'), score.total, ''],
     [t('dg.circ'), score.circ, t('dg.exactas', { a: score.circAciertos, b: score.escrutadas })],
     [t('dg.pc'), score.partidoCirc, t('dg.aciertos', { n: score.partidoCircAciertos })],
-    [t('dg.partidos'), score.partidos, t('dg.desv', { n: score.desempate })],
-    [t('dg.ganador'), score.ganador, score.detalle.ganador?.acierto ? t('dg.acertado') : t('dg.fallado')],
-    [t('dg.orden'), score.orden, `${score.detalle.orden.filter((o) => o.ok).length}/${score.detalle.orden.length}`],
-    [t('dg.bloques'), score.bloques, ''],
-    [t('dg.mayoria'), score.mayoria, mayoriaTxt(score.detalle.mayoria, bm)],
+    ...(score.nacional ? [
+      [t('dg.partidos'), score.partidos, t('dg.desv', { n: score.desempate })],
+      [t('dg.ganador'), score.ganador, score.detalle.ganador?.acierto ? t('dg.acertado') : t('dg.fallado')],
+      [t('dg.orden'), score.orden, `${score.detalle.orden.filter((o) => o.ok).length}/${score.detalle.orden.length}`],
+      [t('dg.bloques'), score.bloques, ''],
+      [t('dg.mayoria'), score.mayoria, mayoriaTxt(score.detalle.mayoria, bm)],
+    ] : [[t('dg.partidos'), '—', t('dg.pendiente')]]),
   ].map(([t, v, s], i) => `<div class="stat ${i === 0 ? 'principal' : ''}"><span>${t}</span><b>${v}</b><small>${s}</small></div>`).join('');
 
   const filasP = score.detalle.partidos.map((d) => `<tr><td>${chipPartido(pm[d.id])}</td><td>${d.pred}</td><td>${d.real}</td><td>${d.diff}</td><td class="${d.pts ? 'ok' : ''}">${d.pts}</td></tr>`).join('');

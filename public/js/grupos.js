@@ -6,9 +6,11 @@ import {
   db, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, deleteField, arrayUnion, arrayRemove,
 } from './firebase.js';
 import {
-  resumenPorra, porraMedia, circsEscrutadas, compararRanking,
+  resumenPorra, porraMedia, hayResultados, circsEscrutadas,
 } from './scoring.js';
-import { htmlResumen, htmlTablaRanking, filaRanking } from './vistas.js';
+import {
+  htmlResumen, htmlTablaRanking, ranking, htmlResultadoReal, notaProvisional,
+} from './vistas.js';
 import { esc, toast, fmtFecha, normalizar } from './util.js';
 import { t } from './i18n.js';
 import {
@@ -225,15 +227,14 @@ export async function paginaGrupo(main, id, vivo, onCleanup) {
   function pintarRanking() {
     const el = main.querySelector('#ranking-grupo');
     if (!el || !porras) return;
-    const resEsc = res?.escanos || {};
-    const n = circsEscrutadas(resEsc, cfg).length;
-    const filas = porras.map((p) => filaRanking(p, resEsc, cfg)).sort(compararRanking);
+    const con = hayResultados(res, cfg);
+    const cerradas = circsEscrutadas(res?.escanos, cfg).length === cfg.circunscripciones.length;
+    const filas = ranking(porras, res, cfg);
     el.innerHTML = htmlTablaRanking(filas, cfg, {
-      titulo: t('gr.rkTitulo', { g: esc(g.nombre) }), conPuntos: n > 0, provisional: n > 0 && !res?.definitivo, uidPropio: state.user?.uid,
+      titulo: t('gr.rkTitulo', { g: esc(g.nombre) }), conPuntos: con, provisional: con && !cerradas && !res?.definitivo, uidPropio: state.user?.uid,
+      nota: notaProvisional(res, cfg),
     });
-    main.querySelector('#res-real').innerHTML = n
-      ? htmlResumen(resEsc, cfg, { titulo: res?.definitivo ? t('res.definitivo') : t('res.provisional', { n, total: cfg.circunscripciones.length }), progreso: false })
-      : `<h3>${t('res.titulo')}</h3><p class="muted">${t('res.esperando')}</p>`;
+    main.querySelector('#res-real').innerHTML = htmlResultadoReal(res, cfg);
     const completas = porras.filter((p) => resumenPorra(p.escanos, cfg).completa);
     main.querySelector('#media').innerHTML = completas.length
       ? htmlResumen(null, cfg, { totales: porraMedia(completas.map((p) => p.escanos), cfg), titulo: t('gr.media', { n: completas.length }), progreso: false, mapa: false })
