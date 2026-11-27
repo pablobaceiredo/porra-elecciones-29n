@@ -50,7 +50,7 @@ export const CIRCUNSCRIPCIONES = [
   { id: 'madrid', nombre: 'Madrid', ccaa: 'Comunidad de Madrid', escanos: 38 },
   { id: 'murcia', nombre: 'Murcia', ccaa: 'Región de Murcia', escanos: 10 },
   { id: 'navarra', nombre: 'Navarra', ccaa: 'Navarra', escanos: 5 },
-  { id: 'alava', nombre: 'Álava', ccaa: 'País Vasco', escanos: 4 },
+  { id: 'alava', nombre: 'Araba/Álava', ccaa: 'País Vasco', escanos: 4 },
   { id: 'gipuzkoa', nombre: 'Gipuzkoa', ccaa: 'País Vasco', escanos: 6 },
   { id: 'bizkaia', nombre: 'Bizkaia', ccaa: 'País Vasco', escanos: 8 },
   { id: 'larioja', nombre: 'La Rioja', ccaa: 'La Rioja', escanos: 4 },
