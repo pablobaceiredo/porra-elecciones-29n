@@ -4,6 +4,7 @@
 
 Porra pública de las elecciones generales del 29 de noviembre de 2026: cada participante predice el reparto de escaños en las 52 circunscripciones y compite en grupos de amigos y en una clasificación general.
 
+- **Idiomas**: castellano, català, euskara, galego e inglés (selector en la cabecera; textos en `public/js/textos.js`).
 - **Jugadores** (`/#/`): entran con Google (o solo con nombre), rellenan su porra (con calculadora D'Hondt, hemiciclo y mapa), se unen a grupos con un enlace y, si quieren, aparecen en la clasificación general.
 - **Administradores de grupo** (`/#/grupos`): cualquiera con Google crea un grupo, invita con un enlace, ve quién ha completado la porra (no sus escaños antes del cierre), expulsa/bloquea, nombra coadmins y ve el ranking del grupo.
 - **Creador** (`/#admin`, emails en `firestore.rules`): todas las porras y grupos, resultados oficiales, configuración (partidos, plazo, puntuación), clasificación general y copias de seguridad.

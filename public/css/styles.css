@@ -236,7 +236,7 @@ details[open] .cname::before { transform: rotate(90deg); }
 }
 .prow .real.ok { background: var(--ok-bg); color: var(--ok); }
 .prow .real.ko { background: var(--ko-bg); color: var(--ko); }
-.prow .real::before { content: "real "; font-weight: 400; opacity: .7; }
+.prow .real small { font-weight: 400; opacity: .7; font-size: .9em; }
 .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .stepper button {
   font: inherit; font-size: 1.1rem; width: 36px; height: 34px; border: 0; background: var(--bg); color: var(--text); cursor: pointer;
@@ -380,3 +380,4 @@ select, .sel-grupo { font: inherit; color: var(--text); background: var(--bg); b
 .sel-anadir { margin-top: 4px; font-size: .8rem; padding: 2px 6px; }
 .pagina-reglas > p { max-width: 80ch; }
 .credito { color: var(--muted); font-size: .85rem; margin-top: 18px; }
+.sel-idioma { font-size: .82rem; padding: 3px 6px; }

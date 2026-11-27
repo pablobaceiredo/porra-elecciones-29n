@@ -1,4 +1,5 @@
 import { esc } from './util.js';
+import { t } from './i18n.js';
 
 const cache = new Map();
 
@@ -45,6 +46,6 @@ export function hemicicloSVG(totales, config, { total, mayoria } = {}) {
   return `<svg class="hemiciclo" viewBox="-1.04 -0.04 2.08 1.12" role="img" aria-label="Hemiciclo: ${asignados} de ${N} escaños asignados">
     ${circles}
     <text x="0" y="0.9" class="hc-num">${asignados}<tspan class="hc-de">/${N}</tspan></text>
-    <text x="0" y="1.02" class="hc-may">mayoría ${may}</text>
+    <text x="0" y="1.02" class="hc-may">${esc(t('hc.mayoria', { n: may }))}</text>
   </svg>`;
 }

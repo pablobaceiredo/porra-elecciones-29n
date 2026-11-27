@@ -1,3 +1,5 @@
+import { locale, idioma } from './i18n.js';
+
 export const TZ = 'Europe/Madrid';
 
 export function esc(s) {
@@ -20,20 +22,48 @@ export function toDate(v) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+/** Partes de una fecha en hora peninsular (siempre con un formato numérico fiable). */
+function partes(d) {
+  const p = new Intl.DateTimeFormat('en-GB', {
+    timeZone: TZ, weekday: 'short', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(d);
+  const g = (t) => p.find((x) => x.type === t)?.value;
+  const dias = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  return {
+    dia: Number(g('day')), mes: Number(g('month')), anio: Number(g('year')), hora: g('hour'), min: g('minute'), semana: dias[g('weekday')],
+  };
+}
+
+const EU_DIAS = ['igandea', 'astelehena', 'asteartea', 'asteazkena', 'osteguna', 'ostirala', 'larunbata'];
+const EU_MESES = ['urtarrilaren', 'otsailaren', 'martxoaren', 'apirilaren', 'maiatzaren', 'ekainaren', 'uztailaren', 'abuztuaren', 'irailaren', 'urriaren', 'azaroaren', 'abenduaren'];
+
+const GL_DIAS = ['domingo', 'luns', 'martes', 'mércores', 'xoves', 'venres', 'sábado'];
+const GL_MESES = ['xaneiro', 'febreiro', 'marzo', 'abril', 'maio', 'xuño', 'xullo', 'agosto', 'setembro', 'outubro', 'novembro', 'decembro'];
+
+const soportado = (l) => { try { return Intl.DateTimeFormat.supportedLocalesOf([l]).length > 0; } catch { return false; } };
+
 export function fmtFecha(d) {
   d = toDate(d);
   if (!d) return '—';
-  return d.toLocaleString('es-ES', {
-    timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
+  // Muchos navegadores no traen el formato de fecha en euskera ni en gallego: lo construimos a mano.
+  if (idioma() === 'eu') {
+    const p = partes(d);
+    return `${EU_DIAS[p.semana]}, ${EU_MESES[p.mes - 1]} ${p.dia}a, ${p.hora}:${p.min}`;
+  }
+  if (idioma() === 'gl') {
+    const p = partes(d);
+    return `${GL_DIAS[p.semana]}, ${p.dia} de ${GL_MESES[p.mes - 1]}, ${p.hora}:${p.min}`;
+  }
+  return d.toLocaleString(soportado(locale()) ? locale() : 'es-ES', {
+    timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   });
 }
 
 export function fmtCorto(d) {
   d = toDate(d);
   if (!d) return '—';
-  return d.toLocaleString('es-ES', {
-    timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
-  });
+  const p = partes(d);
+  return `${String(p.dia).padStart(2, '0')}/${String(p.mes).padStart(2, '0')} ${p.hora}:${p.min}`;
 }
 
 export function cuentaAtras(ms) {

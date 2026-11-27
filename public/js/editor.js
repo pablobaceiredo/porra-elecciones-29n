@@ -3,6 +3,7 @@ import {
   partidosEnCirc, estadoCirc, igualReparto, dhondt, etiquetaPartido,
 } from './scoring.js';
 import { esc, normalizar, toast } from './util.js';
+import { t, nombreCcaa } from './i18n.js';
 
 /**
  * @param {HTMLElement} root
@@ -35,15 +36,15 @@ export function crearEditor(root, opts) {
       let cmp = '';
       if (realCompleta(c.id)) {
         const real = Number(comparar[c.id]?.[p.id]) || 0;
-        cmp = `<span class="real ${real === v ? 'ok' : 'ko'}" title="Resultado real">${real}</span>`;
+        cmp = `<span class="real ${real === v ? 'ok' : 'ko'}" title="${t('ed.real')}"><small>${t('ed.realCorto')}</small> ${real}</span>`;
       }
       const ctrl = readOnly
         ? `<span class="nro">${v}</span>`
-        : `<input class="pct" type="number" min="0" max="100" step="0.1" placeholder="%" aria-label="% de voto de ${esc(et.siglas)}">
+        : `<input class="pct" type="number" min="0" max="100" step="0.1" placeholder="%" aria-label="${esc(t('ed.pctDe', { p: et.siglas }))}">
            <div class="stepper">
-             <button type="button" class="menos" aria-label="Quitar escaño a ${esc(et.siglas)}">−</button>
-             <input class="n" type="number" min="0" max="${c.escanos}" value="${v}" inputmode="numeric" aria-label="Escaños de ${esc(et.siglas)} en ${esc(c.nombre)}">
-             <button type="button" class="mas" aria-label="Añadir escaño a ${esc(et.siglas)}">+</button>
+             <button type="button" class="menos" aria-label="${esc(t('ed.quitar', { p: et.siglas }))}">−</button>
+             <input class="n" type="number" min="0" max="${c.escanos}" value="${v}" inputmode="numeric" aria-label="${esc(t('ed.escDe', { p: et.siglas, c: c.nombre }))}">
+             <button type="button" class="mas" aria-label="${esc(t('ed.anadir', { p: et.siglas }))}">+</button>
            </div>`;
       return `<div class="prow ${v ? 'con' : ''}" data-p="${esc(p.id)}">
         <span class="dot" style="--c:${esc(p.color)}"></span>
@@ -54,12 +55,12 @@ export function crearEditor(root, opts) {
     }).join('');
     const acciones = readOnly ? '' : `
       <div class="circ-actions">
-        <button type="button" class="btn-link toggle-pct">Calcular con % de voto</button>
-        <button type="button" class="btn-link aplicar-pct">Aplicar D'Hondt</button>
-        <button type="button" class="btn-link vaciar">Vaciar</button>
-        <button type="button" class="btn-link siguiente">Siguiente incompleta →</button>
+        <button type="button" class="btn-link toggle-pct">${t('ed.calcPct')}</button>
+        <button type="button" class="btn-link aplicar-pct">${t('ed.aplicar')}</button>
+        <button type="button" class="btn-link vaciar">${t('ed.vaciar')}</button>
+        <button type="button" class="btn-link siguiente">${t('ed.siguiente')}</button>
       </div>
-      <p class="pct-help">Escribe el % de voto válido de cada partido y pulsa «Aplicar D'Hondt». Se aplica la barrera del ${config.umbral} %.</p>`;
+      <p class="pct-help">${t('ed.pctHelp', { u: config.umbral })}</p>`;
     return `<details class="circ" data-c="${esc(c.id)}">
       <summary>
         <span class="cname">${esc(c.nombre)}</span>
@@ -75,13 +76,13 @@ export function crearEditor(root, opts) {
     const abiertas = new Set([...root.querySelectorAll('details.circ[open]')].map((d) => d.dataset.c));
     root.innerHTML = `
       <div class="editor-tools">
-        <input type="search" class="buscar" placeholder="Buscar provincia…" value="${esc(filtro.q)}" aria-label="Buscar provincia">
-        ${readOnly && !comparar ? '' : `<label class="check"><input type="checkbox" class="solo-inc" ${filtro.incompletas ? 'checked' : ''}> ${readOnly ? 'Solo falladas' : 'Solo incompletas'}</label>`}
-        <button type="button" class="btn-link abrir-todas">Abrir todas</button>
-        <button type="button" class="btn-link cerrar-todas">Cerrar todas</button>
+        <input type="search" class="buscar" placeholder="${esc(t('ed.buscar'))}" value="${esc(filtro.q)}" aria-label="${esc(t('ed.buscar'))}">
+        ${readOnly && !comparar ? '' : `<label class="check"><input type="checkbox" class="solo-inc" ${filtro.incompletas ? 'checked' : ''}> ${readOnly ? t('ed.soloFalladas') : t('ed.soloInc')}</label>`}
+        <button type="button" class="btn-link abrir-todas">${t('ed.abrir')}</button>
+        <button type="button" class="btn-link cerrar-todas">${t('ed.cerrar')}</button>
       </div>
       <div class="circs">
-        ${ccaas.map((cc) => `<section class="ccaa" data-ccaa="${esc(cc)}"><h3>${esc(cc)}</h3>
+        ${ccaas.map((cc) => `<section class="ccaa" data-ccaa="${esc(cc)}"><h3>${esc(nombreCcaa(cc))}</h3>
           ${circs.filter((c) => c.ccaa === cc).map(htmlCirc).join('')}</section>`).join('')}
       </div>`;
     for (const c of circs) {
@@ -126,7 +127,7 @@ export function crearEditor(root, opts) {
 
   function visible(det) {
     const c = cmap[det.dataset.c];
-    if (filtro.q && !normalizar(c.nombre).includes(normalizar(filtro.q)) && !normalizar(c.ccaa).includes(normalizar(filtro.q))) return false;
+    if (filtro.q && !normalizar(c.nombre).includes(normalizar(filtro.q)) && !normalizar(c.ccaa).includes(normalizar(filtro.q)) && !normalizar(nombreCcaa(c.ccaa)).includes(normalizar(filtro.q))) return false;
     if (filtro.incompletas) {
       if (readOnly) return det.classList.contains('fallo');
       return !det.classList.contains('completa');
@@ -166,7 +167,7 @@ export function crearEditor(root, opts) {
         return;
       }
     }
-    toast('¡Todas las circunscripciones están completas!', 'ok');
+    toast(t('ed.todasCompletas'), 'ok');
   }
 
   root.addEventListener('click', (e) => {
@@ -202,7 +203,7 @@ export function crearEditor(root, opts) {
         const v = parseFloat(row.querySelector('.pct').value.replace(',', '.'));
         if (v > 0) votos[row.dataset.p] = v;
       });
-      if (!Object.keys(votos).length) { toast('Escribe primero el % de voto de cada partido'); return; }
+      if (!Object.keys(votos).length) { toast(t('ed.escribePct')); return; }
       const res = dhondt(votos, c.escanos, config.umbral);
       delete escanos[cid];
       for (const [pid, n] of Object.entries(res)) setVal(cid, pid, n);
@@ -218,23 +219,23 @@ export function crearEditor(root, opts) {
   });
 
   root.addEventListener('input', (e) => {
-    const t = e.target;
-    if (t.matches('.buscar')) { filtro.q = t.value; aplicarFiltro(); return; }
-    if (t.matches('.n') && !readOnly) {
-      const cid = t.closest('details.circ').dataset.c;
-      const pid = t.closest('.prow').dataset.p;
-      const n = Math.max(0, Math.min(cmap[cid].escanos, Math.round(Number(t.value) || 0)));
+    const el = e.target;
+    if (el.matches('.buscar')) { filtro.q = el.value; aplicarFiltro(); return; }
+    if (el.matches('.n') && !readOnly) {
+      const cid = el.closest('details.circ').dataset.c;
+      const pid = el.closest('.prow').dataset.p;
+      const n = Math.max(0, Math.min(cmap[cid].escanos, Math.round(Number(el.value) || 0)));
       setVal(cid, pid, n);
       cambio(cid);
     }
   });
 
   root.addEventListener('change', (e) => {
-    const t = e.target;
-    if (t.matches('.solo-inc')) { filtro.incompletas = t.checked; aplicarFiltro(); return; }
-    if (t.matches('.n') && !readOnly) {
-      const cid = t.closest('details.circ').dataset.c;
-      t.value = val(cid, t.closest('.prow').dataset.p);
+    const el = e.target;
+    if (el.matches('.solo-inc')) { filtro.incompletas = el.checked; aplicarFiltro(); return; }
+    if (el.matches('.n') && !readOnly) {
+      const cid = el.closest('details.circ').dataset.c;
+      el.value = val(cid, el.closest('.prow').dataset.p);
     }
   });
 

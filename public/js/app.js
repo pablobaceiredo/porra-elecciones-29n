@@ -15,6 +15,9 @@ import {
 } from './util.js';
 import { paginaAdmin, recalcularGeneral } from './admin.js';
 import {
+  t, IDIOMAS, idioma, setIdioma,
+} from './i18n.js';
+import {
   paginaMisGrupos, paginaGrupo, misGrupos, actualizarMisEntradas,
 } from './grupos.js';
 
@@ -44,7 +47,7 @@ onSnapshot(doc(db, 'config', 'main'), (s) => {
   if (!listo.config) { listo.config = true; arrancar(); }
 }, (err) => {
   console.error(err);
-  toast(`No se pudo leer la configuración: ${err.message}`, 'error');
+  toast(t('err.config', { msg: err.message }), 'error');
   if (!listo.config) { listo.config = true; arrancar(); }
 });
 
@@ -69,7 +72,7 @@ window.addEventListener('beforeunload', (e) => {
 
 let hashActual = location.hash;
 window.addEventListener('hashchange', () => {
-  if (state.dirty && !confirm('Tienes cambios sin guardar. ¿Salir igualmente?')) {
+  if (state.dirty && !confirm(t('gen.salirSinGuardar'))) {
     history.replaceState(null, '', hashActual);
     return;
   }
@@ -83,26 +86,38 @@ setInterval(pintarCuentaAtras, 30000);
 
 function pintarCabecera() {
   const nav = document.getElementById('nav');
-  const links = [['', 'Mi porra'], ['grupos', 'Grupos'], ['ranking', 'Clasificación'], ['reglas', 'Reglas'], ['ayuda', 'Ayuda']];
-  if (state.isAdmin) links.push(['admin', 'Admin']);
+  const links = [['', t('nav.miPorra')], ['grupos', t('nav.grupos')], ['ranking', t('nav.clasificacion')], ['reglas', t('nav.reglas')], ['ayuda', t('nav.ayuda')]];
+  if (state.isAdmin) links.push(['admin', t('nav.admin')]);
   const seg = seccionActual() === 'g' ? 'grupos' : seccionActual();
-  nav.innerHTML = links.map(([h, t]) => `<a href="${h === 'admin' ? '#admin' : `#/${h}`}" class="${seg === h ? 'activo' : ''}">${t}</a>`).join('');
+  nav.innerHTML = links.map(([h, txt]) => `<a href="${h === 'admin' ? '#admin' : `#/${h}`}" class="${seg === h ? 'activo' : ''}">${txt}</a>`).join('');
   document.querySelector('.brand').innerHTML = esc(state.config.titulo).replace(/(\S+)$/, '<strong>$1</strong>');
 
   const ub = document.getElementById('user-box');
   // Los que entran solo con su nombre (anónimos) no tienen "Salir": perderían el acceso a su porra.
   if (state.user && !state.user.isAnonymous) {
-    ub.innerHTML = `<span class="uname">${esc(state.user.displayName || state.user.email)}</span><button class="btn-link" id="btn-logout">Salir</button>`;
+    ub.innerHTML = `${selectorIdioma()}<span class="uname">${esc(state.user.displayName || state.user.email)}</span><button class="btn-link" id="btn-logout">${t('cab.salir')}</button>`;
     ub.querySelector('#btn-logout').onclick = async () => {
-      if (state.dirty && !confirm('Tienes cambios sin guardar. ¿Salir igualmente?')) return;
+      if (state.dirty && !confirm(t('gen.salirSinGuardar'))) return;
       state.dirty = false;
       await logout();
     };
   } else {
-    ub.innerHTML = `<button class="btn small" id="btn-google">${state.user ? 'Vincular con Google' : 'Entrar con Google'}</button>`;
+    ub.innerHTML = `${selectorIdioma()}<button class="btn small" id="btn-google">${state.user ? t('cab.vincular') : t('cab.entrarGoogle')}</button>`;
     ub.querySelector('#btn-google').onclick = entrarGoogle;
   }
+  ub.querySelector('#sel-idioma').onchange = (e) => cambiarIdioma(e.target.value);
+  document.getElementById('pie').innerHTML = t('pie');
   pintarCuentaAtras();
+}
+
+function selectorIdioma() {
+  return `<select id="sel-idioma" class="sel-idioma" aria-label="${t('cab.idioma')}">${IDIOMAS.map(([c, n]) => `<option value="${c}" ${c === idioma() ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+}
+
+function cambiarIdioma(c) {
+  if (state.dirty && !confirm(t('gen.salirSinGuardar'))) { pintarCabecera(); return; }
+  setIdioma(c);
+  route();
 }
 
 function pintarCuentaAtras() {
@@ -111,22 +126,22 @@ function pintarCuentaAtras() {
   const resta = dl.getTime() - Date.now();
   el.className = `countdown ${resta > 0 ? (resta < 3 * 3600e3 ? 'urgente' : '') : 'cerrado'}`;
   el.innerHTML = resta > 0
-    ? `Cierre de porras: <b>${esc(fmtFecha(dl))}</b> (hora peninsular) · quedan <b>${cuentaAtras(resta)}</b>`
-    : `Plazo cerrado el ${esc(fmtFecha(dl))}. ¡Que gane el mejor!`;
+    ? t('cuenta.abierto', { fecha: esc(fmtFecha(dl)), resta: cuentaAtras(resta) })
+    : t('cuenta.cerrado', { fecha: esc(fmtFecha(dl)) });
 }
 
 const CLAVE_NOMBRE = 'porra-nombre';
 /** Botones para entrar (Google o solo con nombre). Usar con conectarEntrar(). */
 export function htmlEntrar() {
-  return `<p><button class="btn primary grande" data-entrar="google">Entrar con Google</button></p>
-    <p class="muted">Con tu cuenta de Google podrás cambiar tu porra desde cualquier móvil u ordenador hasta el cierre.</p>
+  return `<p><button class="btn primary grande" data-entrar="google">${t('entrar.google')}</button></p>
+    <p class="muted">${t('entrar.googleNota')}</p>
     <details class="sin-google">
-      <summary>¿No tienes cuenta de Google? Entra solo con tu nombre</summary>
+      <summary>${t('entrar.sinGoogle')}</summary>
       <form class="form-nombre" data-entrar="nombre">
-        <input name="nombre" maxlength="40" placeholder="Tu nombre" autocomplete="nickname" required>
-        <button class="btn" type="submit">Entrar</button>
+        <input name="nombre" maxlength="40" placeholder="${esc(t('entrar.tuNombre'))}" autocomplete="nickname" required>
+        <button class="btn" type="submit">${t('entrar.entrar')}</button>
       </form>
-      <p class="muted">Ojo: así tu porra queda ligada a este móvil/navegador y solo podrás modificarla desde él.</p>
+      <p class="muted">${t('entrar.ojo')}</p>
     </details>`;
 }
 
@@ -143,7 +158,7 @@ export function conectarEntrar(root) {
       await entrarAnonimo(); // onAuthStateChanged vuelve a pintar la página
     } catch (err) {
       btn.disabled = false;
-      toast(`No se pudo entrar: ${mensajeError(err)}`, 'error');
+      toast(t('err.entrar', { msg: mensajeError(err) }), 'error');
     }
   }));
 }
@@ -155,12 +170,12 @@ export async function entrarGoogle() {
       // Al vincular una cuenta anónima no salta onAuthStateChanged: refrescamos a mano.
       state.user = auth.currentUser;
       state.isAdmin = await esAdmin(state.user);
-      toast('Listo: tu porra queda guardada en tu cuenta de Google', 'ok');
+      toast(t('ok.vinculado'), 'ok');
       route();
     }
   } catch (e) {
     console.error(e);
-    toast(`No se pudo entrar con Google: ${e.code || e.message}`, 'error');
+    toast(t('err.google', { msg: e.code || e.message }), 'error');
   }
 }
 
@@ -179,7 +194,7 @@ async function route() {
   const vivo = () => token === routeToken;
   const [seg, ...rest] = location.hash.replace(/^#\/?/, '').split('/');
   const main = document.getElementById('app');
-  main.innerHTML = '<div class="loading">Cargando…</div>';
+  main.innerHTML = `<div class="loading">${t('gen.cargando')}</div>`;
   pintarCabecera();
   try {
     if (seg === 'admin') await paginaAdmin(main, rest, { vivo, onCleanup, setDirty, state });
@@ -198,8 +213,8 @@ async function route() {
 }
 
 export function mensajeError(e) {
-  if (e?.code === 'permission-denied') return 'No tienes permiso para esto (¿ha cerrado el plazo o no has iniciado sesión?).';
-  if (e?.code === 'unavailable') return 'Sin conexión con el servidor. Inténtalo de nuevo.';
+  if (e?.code === 'permission-denied') return t('err.permiso');
+  if (e?.code === 'unavailable') return t('err.conexion');
   return e?.message || String(e);
 }
 
@@ -207,10 +222,9 @@ export function mensajeError(e) {
 
 function paginaReglas(main) {
   main.innerHTML = `<div class="card pagina-reglas">
-    <h1>Reglas</h1>
-    <p>Rellena el reparto de escaños de cada una de las ${state.config.circunscripciones.length} circunscripciones; la suma forma tu hemiciclo.
-    Puedes modificar tu porra tantas veces como quieras hasta el <b>${esc(fmtFecha(state.config.deadline))}</b> (hora peninsular). Después la verán los miembros de tus grupos, y todo el mundo si activas la clasificación general.</p>
-    <h2>Puntuación</h2>
+    <h1>${t('reglas.titulo')}</h1>
+    <p>${t('reglas.intro', { n: state.config.circunscripciones.length, fecha: esc(fmtFecha(state.config.deadline)) })}</p>
+    <h2>${t('reglas.puntuacion')}</h2>
     ${htmlReglas(state.config)}
   </div>`;
 }
@@ -220,17 +234,17 @@ async function paginaInicio(main, vivo) {
   if (!state.user) {
     main.innerHTML = `<div class="hero card">
       <h1>${esc(cfg.titulo)}</h1>
-      <p class="lead">Elecciones generales del domingo 29 de noviembre. Predice el reparto de escaños en cada circunscripción, forma tu hemiciclo y compite con los demás.</p>
+      <p class="lead">${t('inicio.lead')}</p>
       ${plazoAbierto()
-    ? `<p>Tienes hasta el <b>${esc(fmtFecha(cfg.deadline))}</b> (hora peninsular).</p>${htmlEntrar()}`
-    : '<p>El plazo ha terminado. <a href="#/ranking">Ver la clasificación</a>.</p>'}
+    ? `<p>${t('inicio.tienesHasta', { fecha: esc(fmtFecha(cfg.deadline)) })}</p>${htmlEntrar()}`
+    : `<p>${t('inicio.terminado')}</p>`}
       <div class="pasos">
-        <div><b>1.</b> Reparte los escaños de las 52 circunscripciones.</div>
-        <div><b>2.</b> Crea un grupo o únete al de tus amigos con su enlace.</div>
-        <div><b>3.</b> La noche electoral, sigue el ranking en directo.</div>
+        <div><b>1.</b> ${t('inicio.paso1')}</div>
+        <div><b>2.</b> ${t('inicio.paso2')}</div>
+        <div><b>3.</b> ${t('inicio.paso3')}</div>
       </div>
-      <p><a href="#/ayuda">¿Cómo funciona?</a> · <a href="#/reglas">¿Cómo se puntúa?</a></p>
-      <p class="credito">Una porra creada por <b>Pablo Baceiredo Macho</b></p>
+      <p><a href="#/ayuda">${t('inicio.comoFunciona')}</a> · <a href="#/reglas">${t('inicio.comoPuntua')}</a></p>
+      <p class="credito">${t('inicio.credito')}</p>
     </div>`;
     conectarEntrar(main);
     return;
@@ -246,11 +260,11 @@ async function paginaInicio(main, vivo) {
   ]);
   if (!vivo()) return;
   if (bloq?.exists()) {
-    main.innerHTML = '<div class="card error">El administrador ha bloqueado tu participación en la porra.</div>';
+    main.innerHTML = `<div class="card error">${t('porra.bloqueado')}</div>`;
     return;
   }
   if (!state.configExiste) {
-    main.innerHTML = '<div class="card aviso">La porra todavía no está abierta: el administrador tiene que publicar la configuración.</div>';
+    main.innerHTML = `<div class="card aviso">${t('porra.noAbierta')}</div>`;
     return;
   }
 
@@ -272,45 +286,45 @@ async function paginaInicio(main, vivo) {
     <div class="pagina-porra">
       <div class="card cabecera-porra">
         <div>
-          <h1>Mi porra</h1>
+          <h1>${t('porra.titulo')}</h1>
           <p class="muted" id="estado-guardado"></p>
           <p class="muted" id="grupo-info"></p>
         </div>
         <div class="opciones">
-          <label class="campo">Nombre en el ranking
+          <label class="campo">${t('porra.nombreRanking')}
             <input id="nombre" maxlength="40" value="${esc(nombre)}" autocomplete="nickname">
           </label>
-          <label class="check"><input type="checkbox" id="general" ${existente?.general ? 'checked' : ''}> Aparecer en la clasificación general</label>
+          <label class="check"><input type="checkbox" id="general" ${existente?.general ? 'checked' : ''}> ${t('porra.general')}</label>
         </div>
       </div>
       ${ls.get('bienvenida-vista') ? '' : `<div class="card bienvenida">
-        <button class="btn-link cerrar" id="btn-bienvenida" aria-label="Cerrar">✕</button>
-        <h2>👋 ¡Bienvenido/a!</h2>
+        <button class="btn-link cerrar" id="btn-bienvenida" aria-label="${t('gen.cerrar')}">✕</button>
+        <h2>${t('bienv.titulo')}</h2>
         <ol>
-          <li>Abre cada provincia y reparte sus escaños con <b>+</b>/<b>−</b>, o pon % de voto y pulsa «Aplicar D'Hondt».</li>
-          <li>El hemiciclo y el mapa se van rellenando. Pulsa una provincia del mapa para ir a ella.</li>
-          <li>Pulsa <b>Guardar porra</b>. Puedes cambiarla cuantas veces quieras hasta el ${esc(fmtFecha(state.config.deadline))}.</li>
-          <li>En <a href="#/grupos">Grupos</a> crea uno para tus amigos o únete con su enlace.</li>
+          <li>${t('bienv.1')}</li>
+          <li>${t('bienv.2')}</li>
+          <li>${t('bienv.3', { fecha: esc(fmtFecha(state.config.deadline)) })}</li>
+          <li>${t('bienv.4')}</li>
         </ol>
-        <p class="muted">Más detalles en <a href="#/ayuda">Ayuda</a> y <a href="#/reglas">Reglas</a>.</p>
+        <p class="muted">${t('bienv.mas')}</p>
       </div>`}
-      ${recuperado ? '<div class="card aviso">Hemos recuperado cambios que no llegaste a guardar. Revísalos y pulsa «Guardar porra».</div>' : ''}
+      ${recuperado ? `<div class="card aviso">${t('porra.recuperado')}</div>` : ''}
       ${state.user.isAnonymous ? `<div class="card aviso fila-tools">
-        <span>Has entrado sin cuenta: tu porra solo se puede modificar desde este móvil/navegador.</span>
-        <button class="btn small" id="btn-vincular">Vincular con Google</button>
+        <span>${t('porra.anonimo')}</span>
+        <button class="btn small" id="btn-vincular">${t('cab.vincular')}</button>
       </div>` : ''}
       <div class="layout-2">
         <aside class="lateral"><div id="resumen" class="card sticky"></div></aside>
         <div>
-          <p class="ayuda">Abre cada circunscripción y reparte sus escaños con <b>+</b>/<b>−</b>, o usa «Calcular con % de voto» para que se apliquen la barrera y D'Hondt automáticamente.</p>
+          <p class="ayuda">${t('porra.ayuda')}</p>
           <div id="editor"></div>
-          ${existente ? '<p class="borrar-porra"><button class="btn-link peligro" id="btn-borrar">Borrar mi porra</button></p>' : ''}
+          ${existente ? `<p class="borrar-porra"><button class="btn-link peligro" id="btn-borrar">${t('porra.borrar')}</button></p>` : ''}
         </div>
       </div>
       <div class="savebar">
         <span id="dirty-msg"></span>
-        <button class="btn" id="btn-siguiente">Siguiente incompleta</button>
-        <button class="btn primary" id="btn-guardar">Guardar porra</button>
+        <button class="btn" id="btn-siguiente">${t('porra.siguiente')}</button>
+        <button class="btn primary" id="btn-guardar">${t('porra.guardar')}</button>
       </div>
     </div>`;
 
@@ -321,8 +335,8 @@ async function paginaInicio(main, vivo) {
   misGrupos().then((gs) => {
     if (!vivo()) return;
     $('#grupo-info').innerHTML = gs.length
-      ? `Tus grupos: ${gs.map((g) => `<a href="#/g/${encodeURIComponent(g.id)}">${esc(g.nombre)}</a>`).join(', ')}`
-      : 'Aún no estás en ningún grupo. <a href="#/grupos">Crea uno o únete</a>.';
+      ? t('porra.tusGrupos', { lista: gs.map((g) => `<a href="#/g/${encodeURIComponent(g.id)}">${esc(g.nombre)}</a>`).join(', ') })
+      : t('porra.sinGrupos');
   }).catch(() => {});
   $('#btn-bienvenida')?.addEventListener('click', (e) => { ls.set('bienvenida-vista', true); e.target.closest('.bienvenida').remove(); });
 
@@ -330,12 +344,12 @@ async function paginaInicio(main, vivo) {
     const r = resumenPorra(escanos, state.config);
     $('#resumen').innerHTML = htmlResumen(escanos, state.config);
     $('#estado-guardado').innerHTML = ultimoGuardado
-      ? `Guardada el ${esc(fmtCorto(ultimoGuardado.actualizado))}${ultimoGuardado.completa ? ' · completa ✓' : ' · <span class="warn">incompleta</span>'}`
-      : 'Todavía no has guardado tu porra.';
+      ? `${t('porra.guardadaEl', { fecha: esc(fmtCorto(ultimoGuardado.actualizado)) })}${ultimoGuardado.completa ? ` · ${t('porra.completa')}` : ` · <span class="warn">${t('porra.incompleta')}</span>`}`
+      : t('porra.noGuardada');
     $('#dirty-msg').innerHTML = state.dirty
-      ? '<span class="warn">● Cambios sin guardar</span>'
-      : (ultimoGuardado ? '<span class="ok">✓ Guardada</span>' : '');
-    $('#dirty-msg').title = `${r.completas}/${r.total} circunscripciones completas`;
+      ? `<span class="warn">${t('porra.sinGuardar')}</span>`
+      : (ultimoGuardado ? `<span class="ok">${t('porra.guardadaOk')}</span>` : '');
+    $('#dirty-msg').title = t('porra.circsCompletas', { n: r.completas, total: r.total });
   }
 
   function marcarCambio() {
@@ -356,11 +370,11 @@ async function paginaInicio(main, vivo) {
 
   $('#btn-guardar').onclick = async () => {
     const nom = inputNombre.value.trim();
-    if (!nom) { toast('Pon un nombre para el ranking', 'error'); inputNombre.focus(); return; }
-    if (!plazoAbierto()) { toast('El plazo ya ha terminado', 'error'); return; }
+    if (!nom) { toast(t('porra.ponNombre'), 'error'); inputNombre.focus(); return; }
+    if (!plazoAbierto()) { toast(t('porra.plazoTerminado'), 'error'); return; }
     const limpio = limpiarEscanos(escanos, state.config);
     const r = resumenPorra(limpio, state.config);
-    if (!r.completa && !confirm(`Te faltan ${r.total - r.completas} circunscripciones por completar. ¿Guardar igualmente? Podrás seguir editándola hasta el cierre.`)) return;
+    if (!r.completa && !confirm(t('porra.faltan', { n: r.total - r.completas }))) return;
     const btn = $('#btn-guardar');
     btn.disabled = true;
     try {
@@ -380,36 +394,36 @@ async function paginaInicio(main, vivo) {
       ls.del(claveBorrador);
       setDirty(false);
       pintarEstado();
-      toast(r.completa ? '¡Porra guardada!' : 'Porra guardada (incompleta)', 'ok');
+      toast(r.completa ? t('porra.guardadaToast') : t('porra.guardadaIncompleta'), 'ok');
     } catch (e) {
       console.error(e);
-      toast(`No se pudo guardar: ${mensajeError(e)}`, 'error');
+      toast(t('porra.errGuardar', { msg: mensajeError(e) }), 'error');
     } finally {
       btn.disabled = false;
     }
   };
 
   $('#btn-borrar')?.addEventListener('click', async () => {
-    if (!confirm('¿Seguro que quieres borrar tu porra? No se puede deshacer.')) return;
+    if (!confirm(t('porra.confirmBorrar'))) return;
     try {
       await deleteDoc(ref);
       ls.del(claveBorrador);
       setDirty(false);
-      toast('Porra borrada', 'ok');
+      toast(t('porra.borrada'), 'ok');
       route();
     } catch (e) { toast(mensajeError(e), 'error'); }
   });
 
   // Si el plazo vence con la página abierta, pasamos a modo lectura.
-  const t = setInterval(() => {
+  const reloj = setInterval(() => {
     if (!plazoAbierto()) {
-      clearInterval(t);
-      if (state.dirty) toast('El plazo ha terminado: ya no se pueden guardar cambios.', 'error');
+      clearInterval(reloj);
+      if (state.dirty) toast(t('porra.plazoFin'), 'error');
       setDirty(false);
       route();
     }
   }, 15000);
-  onCleanup(() => clearInterval(t));
+  onCleanup(() => clearInterval(reloj));
 }
 
 /** Al pulsar una provincia del mapa se abre esa circunscripción en el editor. */
@@ -439,9 +453,9 @@ export async function paginaPorra(main, uid, vivo, { propia = false } = {}) {
   } catch (e) {
     if (e.code === 'permission-denied') {
       if (plazoAbierto()) {
-        main.innerHTML = `<div class="card aviso">Las porras de los demás se podrán ver a partir del ${esc(fmtFecha(state.config.deadline))}.</div>`;
+        main.innerHTML = `<div class="card aviso">${t('ver.antesCierre', { fecha: esc(fmtFecha(state.config.deadline)) })}</div>`;
       } else {
-        main.innerHTML = `<div class="card"><p>Entra para ver las porras:</p>${htmlEntrar()}</div>`;
+        main.innerHTML = `<div class="card"><p>${t('ver.entra')}</p>${htmlEntrar()}</div>`;
         conectarEntrar(main);
       }
       return;
@@ -451,8 +465,8 @@ export async function paginaPorra(main, uid, vivo, { propia = false } = {}) {
   if (!vivo()) return;
   if (!snap.exists()) {
     main.innerHTML = propia
-      ? '<div class="card aviso">No llegaste a enviar porra antes del cierre. ¡Otra vez será! <a href="#/grupos">Ver mis grupos</a>.</div>'
-      : '<div class="card aviso">Esta porra no existe (o ha sido eliminada).</div>';
+      ? `<div class="card aviso">${t('ver.noEnviaste')}</div>`
+      : `<div class="card aviso">${t('ver.noExiste')}</div>`;
     return;
   }
   const pred = snap.data();
@@ -461,20 +475,20 @@ export async function paginaPorra(main, uid, vivo, { propia = false } = {}) {
   main.innerHTML = `
     <div class="card cabecera-porra">
       <div>
-        <h1>${propia ? 'Mi porra' : `Porra de ${esc(pred.nombre)}`}</h1>
-        <p class="muted">Guardada el ${esc(fmtCorto(pred.actualizado))} · ${r.completas}/${r.total} circunscripciones completas</p>
+        <h1>${propia ? t('porra.titulo') : t('ver.porraDe', { nombre: esc(pred.nombre) })}</h1>
+        <p class="muted">${t('ver.guardada', { fecha: esc(fmtCorto(pred.actualizado)), n: r.completas, total: r.total })}</p>
       </div>
-      <a class="btn" href="javascript:history.back()">← Volver</a>
+      <a class="btn" href="javascript:history.back()">${t('gen.volver')}</a>
     </div>
     <div id="puntos"></div>
     <div class="dos-resumenes">
       <div class="card" id="res-pred"></div>
       <div class="card" id="res-real"></div>
     </div>
-    <h2>Circunscripciones</h2>
+    <h2>${t('ver.circunscripciones')}</h2>
     <div id="editor"></div>`;
 
-  main.querySelector('#res-pred').innerHTML = htmlResumen(pred.escanos, state.config, { titulo: 'Porra', progreso: false });
+  main.querySelector('#res-pred').innerHTML = htmlResumen(pred.escanos, state.config, { titulo: t('ver.porra'), progreso: false });
   const editor = crearEditor(main.querySelector('#editor'), {
     config: state.config, escanos: structuredClone(pred.escanos || {}), readOnly: true,
   });
@@ -487,11 +501,11 @@ export async function paginaPorra(main, uid, vivo, { propia = false } = {}) {
     const score = puntuar(pred.escanos, resEsc, state.config);
     main.querySelector('#puntos').innerHTML = htmlDesglose(score, state.config);
     main.querySelector('#res-pred').innerHTML = htmlResumen(pred.escanos, state.config, {
-      titulo: 'Porra', progreso: false, aciertos: n ? score.detalle.circs : null,
+      titulo: t('ver.porra'), progreso: false, aciertos: n ? score.detalle.circs : null,
     });
     main.querySelector('#res-real').innerHTML = n
-      ? htmlResumen(resEsc, state.config, { titulo: `Resultado ${res?.definitivo ? 'definitivo' : `provisional (${n}/${state.config.circunscripciones.length} circ.)`}`, progreso: false })
-      : '<h3>Resultado</h3><p class="muted">Aún no hay resultados.</p>';
+      ? htmlResumen(resEsc, state.config, { titulo: res?.definitivo ? t('res.definitivo') : t('res.provisional', { n, total: state.config.circunscripciones.length }), progreso: false })
+      : `<h3>${t('res.titulo')}</h3><p class="muted">${t('res.aunNo')}</p>`;
     editor.refrescar({ comparar: n ? resEsc : null });
   });
 }
@@ -503,14 +517,12 @@ export async function paginaPorra(main, uid, vivo, { propia = false } = {}) {
 async function paginaGeneral(main, vivo) {
   const cfg = state.config;
   if (plazoAbierto() && !state.isAdmin) {
-    main.innerHTML = `<div class="card aviso"><h1>Clasificación general</h1>
-      <p>La clasificación de todos los participantes se publicará con los resultados, a partir del <b>${esc(fmtFecha(cfg.deadline))}</b>.</p>
-      <p>Para aparecer, marca <b>«Aparecer en la clasificación general»</b> en <a href="#/">tu porra</a> y guárdala. Si no lo marcas, solo te verán los miembros de tus grupos.</p></div>`;
+    main.innerHTML = `<div class="card aviso"><h1>${t('cl.titulo')}</h1>${t('cl.antes', { fecha: esc(fmtFecha(cfg.deadline)) })}</div>`;
     return;
   }
   main.innerHTML = `
     <div class="layout-ranking">
-      <div class="card" id="tabla"><div class="loading">Cargando…</div></div>
+      <div class="card" id="tabla"><div class="loading">${t('gen.cargando')}</div></div>
       <aside class="lateral"><div class="card" id="res-real"></div><div class="card" id="media"></div></aside>
     </div>`;
   let res = null;
@@ -520,27 +532,27 @@ async function paginaGeneral(main, vivo) {
     const resEsc = res?.escanos || {};
     const n = circsEscrutadas(resEsc, cfg).length;
     main.querySelector('#res-real').innerHTML = n
-      ? htmlResumen(resEsc, cfg, { titulo: res?.definitivo ? 'Resultado definitivo' : `Escrutinio provisional · ${n}/${cfg.circunscripciones.length} circ.`, progreso: false })
-      : '<h3>Resultado</h3><p class="muted">Esperando resultados…</p>';
+      ? htmlResumen(resEsc, cfg, { titulo: res?.definitivo ? t('res.definitivo') : t('res.provisional', { n, total: cfg.circunscripciones.length }), progreso: false })
+      : `<h3>${t('res.titulo')}</h3><p class="muted">${t('res.esperando')}</p>`;
     if (!cl) {
-      main.querySelector('#tabla').innerHTML = `<h1>Clasificación general</h1><p class="muted">Todavía no se ha calculado. Se actualiza a medida que llegan los resultados.</p>
-        ${state.isAdmin ? '<button class="btn small" id="btn-recalc">Calcular ahora (creador)</button>' : ''}`;
+      main.querySelector('#tabla').innerHTML = `<h1>${t('cl.titulo')}</h1><p class="muted">${t('cl.noCalculada')}</p>
+        ${state.isAdmin ? `<button class="btn small" id="btn-recalc">${t('cl.recalcular')}</button>` : ''}`;
       main.querySelector('#btn-recalc')?.addEventListener('click', () => recalcularGeneral(cfg).catch((e) => toast(mensajeError(e), 'error')));
       return;
     }
     const filas = cl.filas || [];
     const conPuntos = (cl.escrutadas || 0) > 0;
     const propia = state.user && filas.findIndex((f) => f.id === state.user.uid);
-    const nota = `Solo aparecen quienes lo han activado en su porra. Actualizada: ${esc(fmtCorto(cl.actualizado))}.`
-      + (propia >= 0 ? ` <b>Vas en la posición ${propia + 1}.</b>` : '');
+    const nota = t('cl.nota', { fecha: esc(fmtCorto(cl.actualizado)) })
+      + (propia >= 0 ? ` <b>${t('cl.posicion', { n: propia + 1 })}</b>` : '');
     main.querySelector('#tabla').innerHTML = htmlTablaRanking(filas, cfg, {
-      titulo: 'Clasificación general', conPuntos, provisional: conPuntos && !cl.definitivo, uidPropio: state.user?.uid, nota,
-    }) + (state.isAdmin ? '<p><button class="btn small" id="btn-recalc">Recalcular ahora (creador)</button></p>' : '');
+      titulo: t('cl.titulo'), conPuntos, provisional: conPuntos && !cl.definitivo, uidPropio: state.user?.uid, nota,
+    }) + (state.isAdmin ? `<p><button class="btn small" id="btn-recalc">${t('cl.recalcular')}</button></p>` : '');
     main.querySelector('#btn-recalc')?.addEventListener('click', async () => {
-      try { await recalcularGeneral(cfg); toast('Clasificación recalculada', 'ok'); } catch (e) { toast(mensajeError(e), 'error'); }
+      try { await recalcularGeneral(cfg); toast(t('cl.recalculada'), 'ok'); } catch (e) { toast(mensajeError(e), 'error'); }
     });
     main.querySelector('#media').innerHTML = cl.media && Object.keys(cl.media).length
-      ? htmlResumen(null, cfg, { totales: cl.media, titulo: `La porra media de España (${cl.completas || filas.length})`, progreso: false, mapa: false })
+      ? htmlResumen(null, cfg, { totales: cl.media, titulo: t('cl.media', { n: cl.completas || filas.length }), progreso: false, mapa: false })
       : '';
     main.querySelectorAll('#tabla tr[data-href]').forEach((tr) => tr.addEventListener('click', (e) => { if (!e.target.closest('a')) location.hash = tr.dataset.href; }));
   };
@@ -551,40 +563,9 @@ async function paginaGeneral(main, vivo) {
 // ---------- Ayuda y privacidad ----------
 
 function paginaAyuda(main) {
-  const dl = esc(fmtFecha(state.config.deadline));
-  main.innerHTML = `<div class="card prosa">
-    <h1>Cómo funciona</h1>
-    <h2>Si juegas</h2>
-    <ol class="reglas">
-      <li><b>Entra</b> con tu cuenta de Google (o solo con tu nombre, pero entonces tu porra queda ligada a ese móvil).</li>
-      <li><b>Rellena tu porra</b> en «Mi porra»: abre cada una de las 52 circunscripciones y reparte sus escaños. Si prefieres pensar en votos, pon el % de cada partido y pulsa «Aplicar D'Hondt». El hemiciclo y el mapa te enseñan cómo va quedando.</li>
-      <li><b>Guárdala</b>. Puedes cambiarla cuantas veces quieras hasta el ${dl} (hora peninsular). Después ya no se puede tocar.</li>
-      <li><b>Únete a grupos</b> con el enlace que te pasen tus amigos (o crea el tuyo en «Grupos»). Tienes una sola porra, que compite en todos tus grupos a la vez.</li>
-      <li>Si quieres, marca <b>«Aparecer en la clasificación general»</b> para competir con todo el mundo.</li>
-      <li><b>La noche electoral</b> se van cargando los resultados por circunscripción y los rankings se actualizan solos. Mira cómo se puntúa en <a href="#/reglas">Reglas</a>.</li>
-    </ol>
-    <h2>Si organizas un grupo</h2>
-    <ol class="reglas">
-      <li>En <a href="#/grupos">Grupos</a> escribe un nombre y pulsa <b>Crear grupo</b> (hace falta cuenta de Google). Serás su administrador.</li>
-      <li><b>Comparte el enlace de invitación</b> que aparece en la página del grupo. Quien lo abra podrá unirse con un clic.</li>
-      <li>Antes del cierre verás quién está en el grupo y quién tiene la porra completa, pero <b>no sus escaños</b> (tú también juegas).</li>
-      <li>Puedes <b>expulsar</b> a alguien (podría volver con el enlace), <b>bloquearlo</b> (no podrá volver), nombrar a otros <b>administradores</b>, renombrar o borrar el grupo.</li>
-      <li>Al cierre, el grupo tiene su propio ranking con los resultados en directo.</li>
-    </ol>
-    <p class="muted">Los resultados oficiales, los partidos y la puntuación son los mismos para todos y los gestiona el creador de la app. La porra es un juego sin dinero: no se gestionan apuestas ni premios.</p>
-    <p class="credito">© 2026 Pablo Baceiredo Macho · idea, diseño y dirección del proyecto.</p>
-  </div>`;
+  main.innerHTML = `<div class="card prosa">${t('ayuda.html', { fecha: esc(fmtFecha(state.config.deadline)) })}</div>`;
 }
 
 function paginaPrivacidad(main) {
-  main.innerHTML = `<div class="card prosa">
-    <h1>Privacidad</h1>
-    <p><b>Responsable:</b> Pablo Baceiredo Macho, creador de la app, que la ofrece de forma gratuita y sin ánimo de lucro. Contacto: <a href="mailto:baceiredopablo@gmail.com">baceiredopablo@gmail.com</a>.</p>
-    <p><b>Qué datos se guardan:</b> si entras con Google, tu nombre y email de Google (los gestiona Firebase Authentication, de Google); el nombre que eliges para el ranking; tu porra; y los grupos a los que perteneces. No se usan cookies de publicidad ni analítica.</p>
-    <p><b>Para qué:</b> solo para que funcione el juego.</p>
-    <p><b>Quién ve qué:</b> hasta el cierre, solo tú ves tu porra. Después, la pueden ver los miembros de tus grupos y, si lo has activado, aparece en la clasificación general con el nombre que elegiste. Los administradores de un grupo ven los nombres de sus miembros y si tienen la porra completa. El creador de la app puede ver todos los datos para administrarla.</p>
-    <p><b>Dónde:</b> en Google Firebase (Google Cloud), en servidores de la Unión Europea (Madrid).</p>
-    <p><b>Cuánto tiempo:</b> hasta que termine el juego; después se borrarán.</p>
-    <p><b>Tus derechos:</b> puedes borrar tu porra desde «Mi porra» hasta el cierre y salir de cualquier grupo cuando quieras. Para cualquier otra petición (acceso, rectificación o supresión de tus datos), escribe a <a href="mailto:baceiredopablo@gmail.com">baceiredopablo@gmail.com</a>.</p>
-  </div>`;
+  main.innerHTML = `<div class="card prosa">${t('privacidad.html')}</div>`;
 }
