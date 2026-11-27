@@ -5,7 +5,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc,
-  collection, onSnapshot, serverTimestamp, Timestamp, deleteField, query, where, arrayUnion, arrayRemove,
+  collection, onSnapshot, serverTimestamp, Timestamp, deleteField, query, where, arrayUnion, arrayRemove, increment,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { firebaseConfig, USE_EMULATORS } from './firebase-config.js';
 
@@ -20,7 +20,7 @@ if (USE_EMULATORS) {
 
 export {
   onAuthStateChanged, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc, collection,
-  onSnapshot, serverTimestamp, Timestamp, deleteField, query, where, arrayUnion, arrayRemove,
+  onSnapshot, serverTimestamp, Timestamp, deleteField, query, where, arrayUnion, arrayRemove, increment,
 };
 
 /**

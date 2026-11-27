@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp, Timestamp, deleteField,
+  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp, Timestamp, deleteField, increment,
 } from 'firebase/firestore';
 
 // Uso: node tests/reglas.test.mjs firestore.rules  (dentro de firebase emulators:exec)
@@ -78,6 +78,17 @@ await t('NO lista todas', assertFails(getDocs(collection(user('a'), 'prediccione
 await t('NO modifica tras el cierre', assertFails(setDoc(doc(user('a'), 'predicciones/a'), porra('a'))));
 await t('creador lista todas', assertSucceeds(getDocs(collection(sup(), 'predicciones'))));
 await t('se puede unir a un grupo tras el cierre', assertSucceeds(updateDoc(doc(user('c'), 'grupos/g1'), { 'miembros.c': ent('C') })));
+
+console.log('--- visitas');
+await t('sin sesión crea el contador del día (1 visitante, 1 nuevo)', assertSucceeds(setDoc(doc(nadie(), 'visitas/2026-11-28'), { visitantes: 1, nuevos: 1 })));
+await t('otro suma 1 visitante (no nuevo)', assertSucceeds(setDoc(doc(nadie(), 'visitas/2026-11-28'), { visitantes: 2, nuevos: 1 })));
+await t('con increment también funciona', assertSucceeds(setDoc(doc(user('a'), 'visitas/2026-11-28'), { visitantes: increment(1), nuevos: increment(1) }, { merge: true })));
+await t('NO se puede sumar 2 de golpe', assertFails(setDoc(doc(nadie(), 'visitas/2026-11-28'), { visitantes: 5, nuevos: 2 })));
+await t('NO se puede crear empezando en 100', assertFails(setDoc(doc(nadie(), 'visitas/2026-11-29'), { visitantes: 100, nuevos: 0 })));
+await t('NO se puede poner un id raro', assertFails(setDoc(doc(nadie(), 'visitas/hola'), { visitantes: 1, nuevos: 0 })));
+await t('NO se pueden añadir campos', assertFails(setDoc(doc(nadie(), 'visitas/2026-11-30'), { visitantes: 1, nuevos: 0, x: 1 })));
+await t('usuario NO lee las visitas', assertFails(getDoc(doc(user('a'), 'visitas/2026-11-28'))));
+await t('creador lee las visitas', assertSucceeds(getDocs(collection(sup(), 'visitas'))));
 
 console.log(`\n${ok} OK, ${ko} FAIL`);
 await env.cleanup();

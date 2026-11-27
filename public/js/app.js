@@ -1,6 +1,6 @@
 import {
   auth, db, login, logout, entrarAnonimo, esAdmin, onAuthStateChanged, doc, getDoc, setDoc, deleteDoc,
-  onSnapshot, serverTimestamp,
+  onSnapshot, serverTimestamp, increment,
 } from './firebase.js';
 import { normalizarConfig } from './defaults.js';
 import {
@@ -11,7 +11,7 @@ import {
   htmlResumen, htmlDesglose, htmlReglas, htmlTablaRanking,
 } from './vistas.js';
 import {
-  esc, toast, fmtFecha, fmtCorto, toDate, cuentaAtras, ls,
+  esc, toast, fmtFecha, fmtCorto, toDate, cuentaAtras, ls, TZ,
 } from './util.js';
 import { paginaAdmin, recalcularGeneral } from './admin.js';
 import {
@@ -55,10 +55,25 @@ onAuthStateChanged(auth, async (u) => {
   state.user = u;
   state.isAdmin = await esAdmin(u);
   pintarCabecera();
-  if (!listo.auth) { listo.auth = true; arrancar(); } else route();
+  if (!listo.auth) { listo.auth = true; arrancar(); contarVisita(); } else route();
 });
 
 function arrancar() { if (listo.config && listo.auth) route(); }
+
+/**
+ * Contador de visitas: cada navegador suma 1 visitante al día (y 1 «nuevo» la primera vez).
+ * Sin cookies: solo una marca en localStorage. Las visitas del creador no cuentan.
+ */
+function contarVisita() {
+  if (state.isAdmin) return;
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date()); // AAAA-MM-DD
+  if (ls.get('visita-dia') === hoy) return;
+  const nuevo = !ls.get('visitante');
+  ls.set('visita-dia', hoy);
+  ls.set('visitante', true);
+  setDoc(doc(db, 'visitas', hoy), { visitantes: increment(1), nuevos: increment(nuevo ? 1 : 0) }, { merge: true })
+    .catch((e) => console.warn('No se pudo contar la visita', e));
+}
 
 window.addEventListener('beforeunload', (e) => {
   if (state.dirty) { e.preventDefault(); e.returnValue = ''; }

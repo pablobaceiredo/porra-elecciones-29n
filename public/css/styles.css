@@ -381,3 +381,6 @@ select, .sel-grupo { font: inherit; color: var(--text); background: var(--bg); b
 .pagina-reglas > p { max-width: 80ch; }
 .credito { color: var(--muted); font-size: .85rem; margin-top: 18px; }
 .sel-idioma { font-size: .82rem; padding: 3px 6px; }
+.visitas td { padding-top: 5px; padding-bottom: 5px; }
+.barra-celda { width: 55%; }
+.barra-vis { display: block; height: 10px; border-radius: 5px; background: var(--accent); min-width: 2px; }

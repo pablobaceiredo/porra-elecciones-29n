@@ -73,6 +73,22 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Contador de visitas: un documento por día (AAAA-MM-DD) con visitantes únicos del día y nuevos.
+    // Cualquiera puede sumar 1 (sin sesión incluso), pero solo de uno en uno; solo el creador lo lee.
+    match /visitas/{dia} {
+      function sumaUno() {
+        let d = request.resource.data;
+        let antes = resource == null ? { 'visitantes': 0, 'nuevos': 0 } : resource.data;
+        return dia.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+          && d.keys().hasOnly(['visitantes', 'nuevos'])
+          && d.visitantes == antes.visitantes + 1
+          && (d.nuevos == antes.nuevos || d.nuevos == antes.nuevos + 1);
+      }
+      allow read: if isAdmin();
+      allow create, update: if sumaUno();
+      allow delete: if isAdmin();
+    }
+
     // Clasificación general precalculada (la escribe el creador al publicar resultados).
     match /clasificacion/{docId} {
       allow read: if true;

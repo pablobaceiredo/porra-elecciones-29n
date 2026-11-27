@@ -16,6 +16,7 @@ import { mensajeError, conectarMapa, entrarGoogle } from './app.js';
 const TABS = [
   ['', 'Porras'],
   ['grupos', 'Grupos'],
+  ['visitas', 'Visitas'],
   ['resultados', 'Resultados'],
   ['config', 'Configuración'],
   ['backup', 'Copia de seguridad'],
@@ -50,6 +51,7 @@ export async function paginaAdmin(main, rest, ctx) {
   });
   const body = main.querySelector('#admin-body');
   if (tab === 'grupos') return tabGrupos(body, ctx);
+  if (tab === 'visitas') return tabVisitas(body, ctx);
   if (tab === 'resultados') return tabResultados(body, ctx);
   if (tab === 'config') return tabConfig(body, ctx);
   if (tab === 'backup') return tabBackup(body, ctx);
@@ -162,6 +164,45 @@ function tabPorras(body, { state, onCleanup, vivo }) {
       }
     } catch (err) { toast(mensajeError(err), 'error'); }
   });
+}
+
+// ---------- Visitas ----------
+
+function tabVisitas(body, { onCleanup, vivo }) {
+  let dias = [];
+  let porras = [];
+  let grupos = 0;
+  body.innerHTML = `<div class="card"><h2>Visitas</h2>
+    <p class="muted">Cada navegador cuenta una vez al día; «nuevos» son los que entran por primera vez (aproximadamente, personas distintas). Tus visitas no cuentan. No usa cookies.</p>
+    <div class="stats" id="vis-stats"></div>
+    <div id="vis-dias"></div></div>`;
+  function pintar() {
+    if (!vivo()) return;
+    const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+    const tot = dias.reduce((a, d) => a + (d.visitantes || 0), 0);
+    const nuevos = dias.reduce((a, d) => a + (d.nuevos || 0), 0);
+    const deHoy = dias.find((d) => d.id === hoy);
+    const completas = porras.filter((p) => p.completa).length;
+    body.querySelector('#vis-stats').innerHTML = [
+      ['Hoy', deHoy?.visitantes || 0, `${deHoy?.nuevos || 0} nuevos`],
+      ['Personas distintas', nuevos, 'aprox., desde el inicio'],
+      ['Visitas diarias', tot, 'suma de todos los días'],
+      ['Porras', porras.length, `${completas} completas`],
+      ['Grupos', grupos, ''],
+    ].map(([t, v, s], i) => `<div class="stat ${i === 0 ? 'principal' : ''}"><span>${t}</span><b>${v}</b><small>${s}</small></div>`).join('');
+    const max = Math.max(1, ...dias.map((d) => d.visitantes || 0));
+    body.querySelector('#vis-dias').innerHTML = dias.length ? `<table class="tabla visitas">
+      <thead><tr><th>Día</th><th>Visitantes</th><th>Nuevos</th><th></th></tr></thead>
+      <tbody>${[...dias].reverse().slice(0, 60).map((d) => `<tr><td>${esc(d.id.slice(8, 10))}/${esc(d.id.slice(5, 7))}</td><td>${d.visitantes || 0}</td><td>${d.nuevos || 0}</td>
+        <td class="barra-celda"><span class="barra-vis" style="width:${((d.visitantes || 0) / max) * 100}%"></span></td></tr>`).join('')}</tbody></table>`
+      : '<p class="muted">Todavía no hay visitas registradas (empiezan a contarse desde ahora).</p>';
+  }
+  onCleanup(onSnapshot(collection(db, 'visitas'), (s) => {
+    dias = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.id.localeCompare(b.id));
+    pintar();
+  }, (e) => toast(mensajeError(e), 'error')));
+  onCleanup(onSnapshot(collection(db, 'predicciones'), (s) => { porras = s.docs.map((d) => d.data()); pintar(); }, () => {}));
+  onCleanup(onSnapshot(collection(db, 'grupos'), (s) => { grupos = s.docs.length; pintar(); }, () => {}));
 }
 
 // ---------- Grupos (todos, vista del creador) ----------
