@@ -344,7 +344,7 @@ async function tabResultados(body, { state, setDirty, vivo }) {
   body.innerHTML = `
     <div class="card">
       <h2>1 · Avance nacional provisional</h2>
-      <p class="muted">Escaños totales de cada partido según va el escrutinio (p. ej., el reparto provisional del Ministerio). Con esto ya puntúan <b>escaños por partido, ganador, orden, bloques y mayoría</b> aunque no haya cerrado ninguna circunscripción. Publícalo cada media hora: las flechas ▲▼ del ranking comparan con la actualización anterior. Cuando estén cerradas las 52 circunscripciones, se usan sus totales y esto deja de contar.</p>
+      <p class="muted">Escaños totales de cada partido según va el escrutinio (p. ej., el reparto provisional del Ministerio). Con esto ya puntúan <b>escaños por partido, ganador, orden, bloques y mayoría</b> aunque no haya cerrado ninguna circunscripción. Publícalo cada vez que cambie: las flechas ▲▼ del ranking comparan con la actualización anterior. Cuando estén cerradas las 52 circunscripciones, se usan sus totales y esto deja de contar.</p>
       <div class="nac-grid">${cfg.partidos.map((p) => `<label class="nac"><span class="dot" style="--c:${esc(p.color)}"></span><span>${esc(p.siglas)}</span>
         <input type="number" min="0" max="350" inputmode="numeric" data-p="${esc(p.id)}" value="${Number(nac[p.id]) || ''}"></label>`).join('')}</div>
       <div class="fila-botones nac-pie">
