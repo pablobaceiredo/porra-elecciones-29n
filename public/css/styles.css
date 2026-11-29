@@ -396,3 +396,107 @@ select, .sel-grupo { font: inherit; color: var(--text); background: var(--bg); b
 .mov.sube { color: var(--ok); }
 .mov.baja { color: var(--ko); }
 .nota-prov { display: block; margin-top: 4px; font-size: .82rem; }
+
+/* ======================================================================
+   Estilo 2026: Noto Sans, foto de fondo con capa granate y cabecera de cristal
+   ====================================================================== */
+@font-face {
+  font-family: 'Noto Sans'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url(../fonts/noto-sans-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Noto Sans'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url(../fonts/noto-sans-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root { --accent: #98263b; --radius: 22px; --hero-h: 400px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #f0738a; } }
+
+body { position: relative; font-family: 'Noto Sans', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select, textarea { font-family: inherit; }
+
+/* Foto (sin modificar) con una capa de color encima */
+.fondo-hero {
+  position: absolute; top: 0; left: 0; right: 0; height: var(--hero-h); z-index: 0;
+  border-radius: 0 0 48px 48px; overflow: hidden;
+  background:
+    linear-gradient(100deg, rgba(110, 22, 48, .94) 0%, rgba(140, 36, 70, .8) 38%, rgba(120, 70, 120, .45) 75%, rgba(80, 90, 150, .3) 100%),
+    url(../img/congreso.jpg) center 40% / cover no-repeat;
+}
+.topbar, .countdown, main, .pie { position: relative; z-index: 1; }
+
+/* Cabecera de cristal */
+.topbar {
+  position: relative; top: auto; z-index: 20;
+  max-width: 1200px; width: calc(100% - 32px); margin: 20px auto 0;
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  padding: 14px 22px; border-radius: 28px;
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .35);
+  -webkit-backdrop-filter: blur(8px) saturate(120%); backdrop-filter: blur(8px) saturate(120%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .12); color: #fff;
+}
+.brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+.logo { width: 54px; height: 29px; flex: none; }
+.brand-txt { display: flex; flex-direction: column; line-height: 1.08; }
+.brand-txt b { font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }
+.brand-txt small { font-size: .78rem; font-weight: 600; opacity: .9; }
+.sep { width: 1px; align-self: stretch; margin: 6px 0; background: rgba(255, 255, 255, .55); }
+.menu-btn { display: none; width: 42px; height: 42px; padding: 6px; border: 0; border-radius: 12px; background: none; color: #fff; cursor: pointer; }
+.menu-btn:hover { background: rgba(255, 255, 255, .14); }
+.menu-btn svg { width: 28px; height: 28px; }
+#nav { flex: 1; }
+#nav a { color: rgba(255, 255, 255, .85); border-radius: 999px; padding: 7px 14px; }
+#nav a:hover { background: rgba(255, 255, 255, .14); }
+#nav a.activo { color: #fff; background: rgba(255, 255, 255, .24); }
+.user-box { color: #fff; gap: 10px; }
+.user-box .btn-link { color: #fff; }
+.sel-idioma, #btn-google {
+  background: #fff; color: #1c1f24; border: 0; border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: .88rem;
+}
+
+/* Cuenta atrás como píldora sobre la foto */
+.countdown, .countdown.urgente, .countdown.cerrado {
+  width: fit-content; max-width: calc(100% - 32px); margin: 16px auto 0; padding: 6px 18px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(0, 0, 0, .2); color: #fff; text-align: center;
+}
+.countdown.urgente { background: rgba(200, 30, 50, .6); }
+main { padding-top: 20px; }
+
+/* Tarjetas, botones y campos más redondeados */
+.card, .stat, .desglose details { border-radius: var(--radius); }
+.card { box-shadow: 0 2px 14px rgba(0, 0, 0, .06); }
+.btn { border-radius: 999px; padding: 9px 18px; }
+.btn.primary { box-shadow: 0 6px 18px rgba(152, 38, 59, .28); }
+details.circ { border-radius: 14px; }
+.campo input, .input-grupo, .editor-tools input[type="search"], .fila-tools input, textarea, select { border-radius: 12px; }
+.sticky { top: 16px; }
+
+@media (max-width: 1000px) {
+  .menu-btn { display: block; }
+  .user-box { margin-left: auto; }
+  #nav { display: none; order: 10; flex: 1 1 100%; flex-direction: column; gap: 2px; overflow: visible; }
+  .topbar.abierto #nav { display: flex; }
+  #nav a { padding: 10px 14px; }
+}
+@media (max-width: 640px) {
+  :root { --hero-h: 300px; }
+  .topbar { width: calc(100% - 20px); margin-top: 10px; padding: 10px 14px; gap: 10px; border-radius: 22px; }
+  .sep { display: none; }
+  .logo { width: 42px; height: 23px; }
+  .brand-txt b { font-size: 1.2rem; }
+  .brand-txt small { font-size: .7rem; }
+  .sel-idioma, #btn-google { padding: 6px 10px; font-size: .8rem; }
+  .countdown, .countdown.urgente, .countdown.cerrado { font-size: .8rem; padding: 5px 12px; }
+}
+.pie .credito-foto { font-size: .72rem; }
+@media (max-width: 1000px) {
+  .topbar.abierto { background: rgba(110, 22, 48, .95); }
+}
+@media (max-width: 640px) {
+  .brand { flex: 1; min-width: 0; }
+  .user-box { display: none; }
+  .topbar.abierto .user-box { display: flex; order: 11; flex: 1 1 100%; justify-content: space-between; padding: 8px 4px 2px; border-top: 1px solid rgba(255, 255, 255, .25); }
+  .topbar.abierto .uname { display: inline; }
+}

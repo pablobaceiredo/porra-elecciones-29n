@@ -97,6 +97,16 @@ window.addEventListener('hashchange', () => {
 
 setInterval(pintarCuentaAtras, 30000);
 
+// Menú plegable (en pantallas estrechas).
+document.getElementById('menu-btn').addEventListener('click', () => {
+  const abierto = document.getElementById('topbar').classList.toggle('abierto');
+  document.getElementById('menu-btn').setAttribute('aria-expanded', String(abierto));
+});
+window.addEventListener('hashchange', () => {
+  document.getElementById('topbar').classList.remove('abierto');
+  document.getElementById('menu-btn').setAttribute('aria-expanded', 'false');
+});
+
 // ---------- Cabecera ----------
 
 function pintarCabecera() {
@@ -105,7 +115,8 @@ function pintarCabecera() {
   if (state.isAdmin) links.push(['admin', t('nav.admin')]);
   const seg = seccionActual() === 'g' ? 'grupos' : seccionActual();
   nav.innerHTML = links.map(([h, txt]) => `<a href="${h === 'admin' ? '#admin' : `#/${h}`}" class="${seg === h ? 'activo' : ''}">${txt}</a>`).join('');
-  document.querySelector('.brand').innerHTML = esc(state.config.titulo).replace(/(\S+)$/, '<strong>$1</strong>');
+  document.getElementById('brand-nombre').textContent = state.config.titulo;
+  document.getElementById('brand-sub').textContent = t('cab.sub');
 
   const ub = document.getElementById('user-box');
   // Los que entran solo con su nombre (anónimos) no tienen "Salir": perderían el acceso a su porra.
@@ -121,7 +132,7 @@ function pintarCabecera() {
     ub.querySelector('#btn-google').onclick = entrarGoogle;
   }
   ub.querySelector('#sel-idioma').onchange = (e) => cambiarIdioma(e.target.value);
-  document.getElementById('pie').innerHTML = t('pie');
+  document.getElementById('pie').innerHTML = `${t('pie')}<br><span class="credito-foto">${t('pie.foto')}</span>`;
   pintarCuentaAtras();
 }
 

@@ -86,7 +86,7 @@ export const PARTIDOS = [
   },
   { id: 'VOX', siglas: 'VOX', nombre: 'Vox', color: '#5ab031', bloque: 'der', posicion: 17, ambito: null },
   {
-    id: 'FA', siglas: 'FA', nombre: 'Frente Amplio (Sumar, IU, Más Madrid, Comuns…)', color: '#e5007d', bloque: 'izq', posicion: 5,
+    id: 'FA', siglas: 'FA', nombre: 'Frente Amplio (Sumar, IU, Más Madrid, Comuns…)', color: '#FF4B33', bloque: 'izq', posicion: 5,
     ambito: null, excluir: ['teruel', 'ceuta', 'melilla'],
     alias: [
       { ambito: ['Cataluña'], siglas: 'Comuns', nombre: 'Comuns-Front Ampli' },
@@ -111,7 +111,7 @@ export const PARTIDOS = [
   },
   { id: 'ERC', siglas: 'ERC', nombre: 'Esquerra Republicana (con Podem)', color: '#f5a623', bloque: 'izq', posicion: 6, ambito: ['Cataluña'] },
   { id: 'JUNTS', siglas: 'Junts', nombre: 'Junts per Catalunya', color: '#00b3a7', bloque: 'otros', posicion: 13, ambito: ['Cataluña'] },
-  { id: 'BILDU', siglas: 'Bildu', nombre: 'EH Bildu', color: '#a4c400', bloque: 'izq', posicion: 1, ambito: ['País Vasco', 'navarra'] },
+  { id: 'BILDU', siglas: 'Bildu', nombre: 'EH Bildu', color: '#008B8B', bloque: 'izq', posicion: 1, ambito: ['País Vasco', 'navarra'] },
   { id: 'PNV', siglas: 'PNV', nombre: 'EAJ-PNV', color: '#1e6b3a', bloque: 'otros', posicion: 10, ambito: ['País Vasco'] },
   { id: 'GBAI', siglas: 'Geroa Bai', nombre: 'Geroa Bai', color: '#d9822b', bloque: 'otros', posicion: 9, ambito: ['navarra'] },
   { id: 'BNG', siglas: 'BNG', nombre: 'Bloque Nacionalista Galego', color: '#76b3dd', bloque: 'izq', posicion: 4, ambito: ['Galicia'] },

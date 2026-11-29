@@ -3,12 +3,13 @@
 
 const es = {
   'nav.miPorra': `Mi porra`, 'nav.grupos': `Grupos`, 'nav.clasificacion': `Clasificación`, 'nav.reglas': `Reglas`, 'nav.ayuda': `Ayuda`, 'nav.admin': `Admin`,
-  'cab.salir': `Salir`, 'cab.vincular': `Vincular con Google`, 'cab.entrarGoogle': `Entrar con Google`, 'cab.idioma': `Idioma`,
+  'cab.salir': `Salir`, 'cab.vincular': `Vincular con Google`, 'cab.entrarGoogle': `Entrar con Google`, 'cab.idioma': `Idioma`, 'cab.sub': `elecciones generales 2026`,
   'cuenta.abierto': `Cierre de porras: <b>{fecha}</b> (hora peninsular) · quedan <b>{resta}</b>`,
   'cuenta.cerrado': `Plazo cerrado el {fecha}. ¡Que gane el mejor!`,
   'gen.cargando': `Cargando…`, 'gen.salirSinGuardar': `Tienes cambios sin guardar. ¿Salir igualmente?`, 'gen.volver': `← Volver`,
   'gen.copiar': `Copiar`, 'gen.enlaceCopiado': `Enlace copiado`, 'gen.copiaEnlace': `Copia el enlace:`, 'gen.cerrar': `Cerrar`,
   'pie': `© 2026 Pablo Baceiredo Macho · <a href="#/ayuda">Ayuda</a> · <a href="#/reglas">Reglas</a> · <a href="#/privacidad">Privacidad</a><br><span>Juego gratuito y sin apuestas. No está afiliado a ningún partido ni organismo oficial.</span>`,
+  'pie.foto': `Foto de fondo: EFE/Manuel H. de León (<a href="https://www.flickr.com/photos/mindefensa/22490873034" target="_blank" rel="noopener">Ministerio de Defensa / Flickr</a>), licencia <a href="https://creativecommons.org/licenses/by-nc-nd/2.0/deed.es" target="_blank" rel="noopener">CC BY-NC-ND 2.0</a>.`,
   'err.config': `No se pudo leer la configuración: {msg}`,
   'err.permiso': `No tienes permiso para esto (¿ha cerrado el plazo o no has iniciado sesión?).`,
   'err.conexion': `Sin conexión con el servidor. Inténtalo de nuevo.`,
@@ -174,12 +175,13 @@ const es = {
 
 const ca = {
   'nav.miPorra': `La meva porra`, 'nav.grupos': `Grups`, 'nav.clasificacion': `Classificació`, 'nav.reglas': `Regles`, 'nav.ayuda': `Ajuda`, 'nav.admin': `Admin`,
-  'cab.salir': `Surt`, 'cab.vincular': `Vincula amb Google`, 'cab.entrarGoogle': `Entra amb Google`, 'cab.idioma': `Idioma`,
+  'cab.salir': `Surt`, 'cab.vincular': `Vincula amb Google`, 'cab.entrarGoogle': `Entra amb Google`, 'cab.idioma': `Idioma`, 'cab.sub': `eleccions generals 2026`,
   'cuenta.abierto': `Tancament de porres: <b>{fecha}</b> (hora peninsular) · queden <b>{resta}</b>`,
   'cuenta.cerrado': `Termini tancat el {fecha}. Que guanyi el millor!`,
   'gen.cargando': `Carregant…`, 'gen.salirSinGuardar': `Tens canvis sense desar. Vols sortir igualment?`, 'gen.volver': `← Tornar`,
   'gen.copiar': `Copia`, 'gen.enlaceCopiado': `Enllaç copiat`, 'gen.copiaEnlace': `Copia l'enllaç:`, 'gen.cerrar': `Tanca`,
   'pie': `© 2026 Pablo Baceiredo Macho · <a href="#/ayuda">Ajuda</a> · <a href="#/reglas">Regles</a> · <a href="#/privacidad">Privacitat</a><br><span>Joc gratuït i sense apostes. No està afiliat a cap partit ni organisme oficial.</span>`,
+  'pie.foto': `Foto de fons: EFE/Manuel H. de León (<a href="https://www.flickr.com/photos/mindefensa/22490873034" target="_blank" rel="noopener">Ministerio de Defensa / Flickr</a>), llicència <a href="https://creativecommons.org/licenses/by-nc-nd/2.0/deed.ca" target="_blank" rel="noopener">CC BY-NC-ND 2.0</a>.`,
   'err.config': `No s'ha pogut llegir la configuració: {msg}`,
   'err.permiso': `No tens permís per fer això (s'ha tancat el termini o no has iniciat sessió?).`,
   'err.conexion': `Sense connexió amb el servidor. Torna-ho a provar.`,
@@ -345,12 +347,13 @@ const ca = {
 
 const gl = {
   'nav.miPorra': `A miña porra`, 'nav.grupos': `Grupos`, 'nav.clasificacion': `Clasificación`, 'nav.reglas': `Regras`, 'nav.ayuda': `Axuda`, 'nav.admin': `Admin`,
-  'cab.salir': `Saír`, 'cab.vincular': `Vincular con Google`, 'cab.entrarGoogle': `Entrar con Google`, 'cab.idioma': `Idioma`,
+  'cab.salir': `Saír`, 'cab.vincular': `Vincular con Google`, 'cab.entrarGoogle': `Entrar con Google`, 'cab.idioma': `Idioma`, 'cab.sub': `eleccións xerais 2026`,
   'cuenta.abierto': `Peche das porras: <b>{fecha}</b> (hora peninsular) · quedan <b>{resta}</b>`,
   'cuenta.cerrado': `Prazo pechado o {fecha}. Que gañe o mellor!`,
   'gen.cargando': `Cargando…`, 'gen.salirSinGuardar': `Tes cambios sen gardar. Queres saír igualmente?`, 'gen.volver': `← Volver`,
   'gen.copiar': `Copiar`, 'gen.enlaceCopiado': `Ligazón copiada`, 'gen.copiaEnlace': `Copia a ligazón:`, 'gen.cerrar': `Pechar`,
   'pie': `© 2026 Pablo Baceiredo Macho · <a href="#/ayuda">Axuda</a> · <a href="#/reglas">Regras</a> · <a href="#/privacidad">Privacidade</a><br><span>Xogo gratuíto e sen apostas. Non está afiliado a ningún partido nin organismo oficial.</span>`,
+  'pie.foto': `Foto de fondo: EFE/Manuel H. de León (<a href="https://www.flickr.com/photos/mindefensa/22490873034" target="_blank" rel="noopener">Ministerio de Defensa / Flickr</a>), licenza <a href="https://creativecommons.org/licenses/by-nc-nd/2.0/deed.gl" target="_blank" rel="noopener">CC BY-NC-ND 2.0</a>.`,
   'err.config': `Non se puido ler a configuración: {msg}`,
   'err.permiso': `Non tes permiso para isto (pechou o prazo ou non iniciaches sesión?).`,
   'err.conexion': `Sen conexión co servidor. Téntao de novo.`,
@@ -516,12 +519,13 @@ const gl = {
 
 const eu = {
   'nav.miPorra': `Nire porra`, 'nav.grupos': `Taldeak`, 'nav.clasificacion': `Sailkapena`, 'nav.reglas': `Arauak`, 'nav.ayuda': `Laguntza`, 'nav.admin': `Admin`,
-  'cab.salir': `Irten`, 'cab.vincular': `Lotu Google-rekin`, 'cab.entrarGoogle': `Sartu Google-rekin`, 'cab.idioma': `Hizkuntza`,
+  'cab.salir': `Irten`, 'cab.vincular': `Lotu Google-rekin`, 'cab.entrarGoogle': `Sartu Google-rekin`, 'cab.idioma': `Hizkuntza`, 'cab.sub': `hauteskunde orokorrak 2026`,
   'cuenta.abierto': `Porrak ixteko epea: <b>{fecha}</b> (penintsulako ordua) · falta dena: <b>{resta}</b>`,
   'cuenta.cerrado': `Epea itxi zen: {fecha}. Irabaz dezala onenak!`,
   'gen.cargando': `Kargatzen…`, 'gen.salirSinGuardar': `Gorde gabeko aldaketak dituzu. Irten nahi duzu hala ere?`, 'gen.volver': `← Itzuli`,
   'gen.copiar': `Kopiatu`, 'gen.enlaceCopiado': `Esteka kopiatu da`, 'gen.copiaEnlace': `Kopiatu esteka:`, 'gen.cerrar': `Itxi`,
   'pie': `© 2026 Pablo Baceiredo Macho · <a href="#/ayuda">Laguntza</a> · <a href="#/reglas">Arauak</a> · <a href="#/privacidad">Pribatutasuna</a><br><span>Doako jokoa, apusturik gabe. Ez dago inongo alderdi edo erakunde ofizialari lotuta.</span>`,
+  'pie.foto': `Atzeko argazkia: EFE/Manuel H. de León (<a href="https://www.flickr.com/photos/mindefensa/22490873034" target="_blank" rel="noopener">Ministerio de Defensa / Flickr</a>), <a href="https://creativecommons.org/licenses/by-nc-nd/2.0/deed.eu" target="_blank" rel="noopener">CC BY-NC-ND 2.0</a> lizentzia.`,
   'err.config': `Ezin izan da konfigurazioa irakurri: {msg}`,
   'err.permiso': `Ez duzu horretarako baimenik (epea itxi da edo ez duzu saioa hasi?).`,
   'err.conexion': `Ez dago zerbitzariarekin konexiorik. Saiatu berriro.`,
@@ -687,12 +691,13 @@ const eu = {
 
 const en = {
   'nav.miPorra': `My prediction`, 'nav.grupos': `Groups`, 'nav.clasificacion': `Leaderboard`, 'nav.reglas': `Rules`, 'nav.ayuda': `Help`, 'nav.admin': `Admin`,
-  'cab.salir': `Sign out`, 'cab.vincular': `Link to Google`, 'cab.entrarGoogle': `Sign in with Google`, 'cab.idioma': `Language`,
+  'cab.salir': `Sign out`, 'cab.vincular': `Link to Google`, 'cab.entrarGoogle': `Sign in with Google`, 'cab.idioma': `Language`, 'cab.sub': `Spanish general election 2026`,
   'cuenta.abierto': `Predictions close: <b>{fecha}</b> (mainland Spain time) · <b>{resta}</b> left`,
   'cuenta.cerrado': `Predictions closed on {fecha}. May the best one win!`,
   'gen.cargando': `Loading…`, 'gen.salirSinGuardar': `You have unsaved changes. Leave anyway?`, 'gen.volver': `← Back`,
   'gen.copiar': `Copy`, 'gen.enlaceCopiado': `Link copied`, 'gen.copiaEnlace': `Copy the link:`, 'gen.cerrar': `Close`,
   'pie': `© 2026 Pablo Baceiredo Macho · <a href="#/ayuda">Help</a> · <a href="#/reglas">Rules</a> · <a href="#/privacidad">Privacy</a><br><span>Free game, no betting. Not affiliated with any party or official body.</span>`,
+  'pie.foto': `Background photo: EFE/Manuel H. de León (<a href="https://www.flickr.com/photos/mindefensa/22490873034" target="_blank" rel="noopener">Ministerio de Defensa / Flickr</a>), licensed <a href="https://creativecommons.org/licenses/by-nc-nd/2.0/deed.en" target="_blank" rel="noopener">CC BY-NC-ND 2.0</a>.`,
   'err.config': `Could not load the configuration: {msg}`,
   'err.permiso': `You don't have permission to do this (has the deadline passed, or are you signed out?).`,
   'err.conexion': `No connection to the server. Please try again.`,
