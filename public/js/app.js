@@ -97,6 +97,11 @@ window.addEventListener('hashchange', () => {
 
 setInterval(pintarCuentaAtras, 30000);
 
+// La barra de arriba acompaña al bajar; fuera de la foto se vuelve granate para que se lea.
+const marcarScroll = () => document.getElementById('topbar').classList.toggle('scrolled', window.scrollY > 40);
+window.addEventListener('scroll', marcarScroll, { passive: true });
+marcarScroll();
+
 // Menú plegable (en pantallas estrechas).
 document.getElementById('menu-btn').addEventListener('click', () => {
   const abierto = document.getElementById('topbar').classList.toggle('abierto');
@@ -121,19 +126,37 @@ function pintarCabecera() {
   const ub = document.getElementById('user-box');
   // Los que entran solo con su nombre (anónimos) no tienen "Salir": perderían el acceso a su porra.
   if (state.user && !state.user.isAnonymous) {
-    ub.innerHTML = `${selectorIdioma()}<span class="uname">${esc(state.user.displayName || state.user.email)}</span><button class="btn-link" id="btn-logout">${t('cab.salir')}</button>`;
+    ub.innerHTML = `${botonTema()}${selectorIdioma()}<span class="uname">${esc(state.user.displayName || state.user.email)}</span><button class="btn-link" id="btn-logout">${t('cab.salir')}</button>`;
     ub.querySelector('#btn-logout').onclick = async () => {
       if (state.dirty && !confirm(t('gen.salirSinGuardar'))) return;
       state.dirty = false;
       await logout();
     };
   } else {
-    ub.innerHTML = `${selectorIdioma()}<button class="btn small" id="btn-google">${state.user ? t('cab.vincular') : t('cab.entrarGoogle')}</button>`;
+    ub.innerHTML = `${botonTema()}${selectorIdioma()}<button class="btn small" id="btn-google">${state.user ? t('cab.vincular') : t('cab.entrarGoogle')}</button>`;
     ub.querySelector('#btn-google').onclick = entrarGoogle;
   }
   ub.querySelector('#sel-idioma').onchange = (e) => cambiarIdioma(e.target.value);
+  ub.querySelector('#btn-tema').onclick = () => {
+    const nuevo = temaActual() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = nuevo;
+    try { localStorage.setItem('tema', nuevo); } catch { /* sin almacenamiento */ }
+    pintarCabecera();
+  };
   document.getElementById('pie').innerHTML = `${t('pie')}<br><span class="credito-foto">${t('pie.foto')}</span>`;
   pintarCuentaAtras();
+}
+
+const temaActual = () => document.documentElement.dataset.theme
+  || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+function botonTema() {
+  const noche = temaActual() === 'dark';
+  const icono = noche
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
+  const txt = noche ? t('cab.modoDia') : t('cab.modoNoche');
+  return `<button type="button" class="btn-tema" id="btn-tema" title="${txt}" aria-label="${txt}">${icono}</button>`;
 }
 
 function selectorIdioma() {

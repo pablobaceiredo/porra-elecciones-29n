@@ -3,7 +3,7 @@
 
 const es = {
   'nav.miPorra': `Mi porra`, 'nav.grupos': `Grupos`, 'nav.clasificacion': `Clasificación`, 'nav.reglas': `Reglas`, 'nav.ayuda': `Ayuda`, 'nav.admin': `Admin`,
-  'cab.salir': `Salir`, 'cab.vincular': `Vincular con Google`, 'cab.entrarGoogle': `Entrar con Google`, 'cab.idioma': `Idioma`, 'cab.sub': `elecciones generales 2026`,
+  'cab.salir': `Salir`, 'cab.vincular': `Vincular con Google`, 'cab.entrarGoogle': `Entrar con Google`, 'cab.idioma': `Idioma`, 'cab.sub': `elecciones generales 2026`, 'cab.modoNoche': `Modo noche`, 'cab.modoDia': `Modo día`,
   'cuenta.abierto': `Cierre de porras: <b>{fecha}</b> (hora peninsular) · quedan <b>{resta}</b>`,
   'cuenta.cerrado': `Plazo cerrado el {fecha}. ¡Que gane el mejor!`,
   'gen.cargando': `Cargando…`, 'gen.salirSinGuardar': `Tienes cambios sin guardar. ¿Salir igualmente?`, 'gen.volver': `← Volver`,
@@ -175,7 +175,7 @@ const es = {
 
 const ca = {
   'nav.miPorra': `La meva porra`, 'nav.grupos': `Grups`, 'nav.clasificacion': `Classificació`, 'nav.reglas': `Regles`, 'nav.ayuda': `Ajuda`, 'nav.admin': `Admin`,
-  'cab.salir': `Surt`, 'cab.vincular': `Vincula amb Google`, 'cab.entrarGoogle': `Entra amb Google`, 'cab.idioma': `Idioma`, 'cab.sub': `eleccions generals 2026`,
+  'cab.salir': `Surt`, 'cab.vincular': `Vincula amb Google`, 'cab.entrarGoogle': `Entra amb Google`, 'cab.idioma': `Idioma`, 'cab.sub': `eleccions generals 2026`, 'cab.modoNoche': `Mode nit`, 'cab.modoDia': `Mode dia`,
   'cuenta.abierto': `Tancament de porres: <b>{fecha}</b> (hora peninsular) · queden <b>{resta}</b>`,
   'cuenta.cerrado': `Termini tancat el {fecha}. Que guanyi el millor!`,
   'gen.cargando': `Carregant…`, 'gen.salirSinGuardar': `Tens canvis sense desar. Vols sortir igualment?`, 'gen.volver': `← Tornar`,
@@ -347,7 +347,7 @@ const ca = {
 
 const gl = {
   'nav.miPorra': `A miña porra`, 'nav.grupos': `Grupos`, 'nav.clasificacion': `Clasificación`, 'nav.reglas': `Regras`, 'nav.ayuda': `Axuda`, 'nav.admin': `Admin`,
-  'cab.salir': `Saír`, 'cab.vincular': `Vincular con Google`, 'cab.entrarGoogle': `Entrar con Google`, 'cab.idioma': `Idioma`, 'cab.sub': `eleccións xerais 2026`,
+  'cab.salir': `Saír`, 'cab.vincular': `Vincular con Google`, 'cab.entrarGoogle': `Entrar con Google`, 'cab.idioma': `Idioma`, 'cab.sub': `eleccións xerais 2026`, 'cab.modoNoche': `Modo noite`, 'cab.modoDia': `Modo día`,
   'cuenta.abierto': `Peche das porras: <b>{fecha}</b> (hora peninsular) · quedan <b>{resta}</b>`,
   'cuenta.cerrado': `Prazo pechado o {fecha}. Que gañe o mellor!`,
   'gen.cargando': `Cargando…`, 'gen.salirSinGuardar': `Tes cambios sen gardar. Queres saír igualmente?`, 'gen.volver': `← Volver`,
@@ -519,7 +519,7 @@ const gl = {
 
 const eu = {
   'nav.miPorra': `Nire porra`, 'nav.grupos': `Taldeak`, 'nav.clasificacion': `Sailkapena`, 'nav.reglas': `Arauak`, 'nav.ayuda': `Laguntza`, 'nav.admin': `Admin`,
-  'cab.salir': `Irten`, 'cab.vincular': `Lotu Google-rekin`, 'cab.entrarGoogle': `Sartu Google-rekin`, 'cab.idioma': `Hizkuntza`, 'cab.sub': `hauteskunde orokorrak 2026`,
+  'cab.salir': `Irten`, 'cab.vincular': `Lotu Google-rekin`, 'cab.entrarGoogle': `Sartu Google-rekin`, 'cab.idioma': `Hizkuntza`, 'cab.sub': `hauteskunde orokorrak 2026`, 'cab.modoNoche': `Gau modua`, 'cab.modoDia': `Egun modua`,
   'cuenta.abierto': `Porrak ixteko epea: <b>{fecha}</b> (penintsulako ordua) · falta dena: <b>{resta}</b>`,
   'cuenta.cerrado': `Epea itxi zen: {fecha}. Irabaz dezala onenak!`,
   'gen.cargando': `Kargatzen…`, 'gen.salirSinGuardar': `Gorde gabeko aldaketak dituzu. Irten nahi duzu hala ere?`, 'gen.volver': `← Itzuli`,
@@ -691,7 +691,7 @@ const eu = {
 
 const en = {
   'nav.miPorra': `My prediction`, 'nav.grupos': `Groups`, 'nav.clasificacion': `Leaderboard`, 'nav.reglas': `Rules`, 'nav.ayuda': `Help`, 'nav.admin': `Admin`,
-  'cab.salir': `Sign out`, 'cab.vincular': `Link to Google`, 'cab.entrarGoogle': `Sign in with Google`, 'cab.idioma': `Language`, 'cab.sub': `Spanish general election 2026`,
+  'cab.salir': `Sign out`, 'cab.vincular': `Link to Google`, 'cab.entrarGoogle': `Sign in with Google`, 'cab.idioma': `Language`, 'cab.sub': `Spanish general election 2026`, 'cab.modoNoche': `Dark mode`, 'cab.modoDia': `Light mode`,
   'cuenta.abierto': `Predictions close: <b>{fecha}</b> (mainland Spain time) · <b>{resta}</b> left`,
   'cuenta.cerrado': `Predictions closed on {fecha}. May the best one win!`,
   'gen.cargando': `Loading…`, 'gen.salirSinGuardar': `You have unsaved changes. Leave anyway?`, 'gen.volver': `← Back`,
