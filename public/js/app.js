@@ -43,6 +43,7 @@ onSnapshot(doc(db, 'config', 'main'), (s) => {
   state.configExiste = s.exists();
   state.config = normalizarConfig(s.exists() ? s.data() : null);
   document.title = state.config.titulo;
+  programarCierre();
   pintarCabecera();
   if (!listo.config) { listo.config = true; arrancar(); }
 }, (err) => {
@@ -59,6 +60,19 @@ onAuthStateChanged(auth, async (u) => {
 });
 
 function arrancar() { if (listo.config && listo.auth) route(); }
+
+/**
+ * Al llegar el cierre, vuelve a pintar la página para que aparezcan los rankings sin recargar.
+ * 20 s de margen: la base de datos usa la hora del servidor y el reloj del usuario puede ir adelantado.
+ */
+let temporizadorCierre = null;
+function programarCierre() {
+  clearTimeout(temporizadorCierre);
+  const ms = state.config.deadline.getTime() - Date.now();
+  if (ms > 0 && ms < 2147483000) {
+    temporizadorCierre = setTimeout(() => { pintarCuentaAtras(); if (!state.dirty) route(); }, ms + 20000);
+  }
+}
 
 /**
  * Contador de visitas: cada navegador suma 1 visitante al día (y 1 «nuevo» la primera vez).
